@@ -1,6 +1,19 @@
-# Replay the Excel case
+# Try Method with an invoice exception
 
-[Open Method](https://changedesk-236241165518.asia-southeast1.run.app/) and choose **Review Excel walkthrough**. This opens a genuine Microsoft Excel recording and its saved Gemini observations. No sign-in or personal data is needed.
+Method helps finance operators turn the judgment they use at work into an automation proposal their technical team can test. An operator shows how they handle one exception. Method finds other cases where the same rule could apply, then lets the operator change the rule and see who would be affected.
+
+[Watch the narrated demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html) or follow the steps below in the live app. No sign-in is required.
+
+1. **Show one decision.** [Open Method](https://changedesk-236241165518.asia-southeast1.run.app/) and choose **Review Excel walkthrough**. In the recording, 100 units were ordered and 40 arrived. The operator checks whether the 40 billed units can enter human review. Choose **Show recorded steps**, then **Finish method review**.
+2. **See what else qualifies.** Method checks a separate pending queue. Straits and Harbour qualify, covering two invoices worth S$2,000. Meridian stays on hold because it has no accepted receipt.
+3. **Add what the agent couldn’t know.** Enter “Harbour is renegotiating its agreement. Start with Straits Components only and keep the existing controls.” The revised proposal covers one invoice worth S$1,000. Harbour is deferred and Meridian stays on hold.
+4. **Take the plan to engineering.** Choose **Review handoff** to inspect the proposed rule, safeguards and first implementation test.
+
+**Try a different result.** Download the [sample invoice queue](https://changedesk-236241165518.asia-southeast1.run.app/Invoice-queue.xlsx), change **Accepted** for INV-101 from 40 to 0, and upload the saved workbook on the opening screen. Repeat the walkthrough. Only Harbour should qualify initially. A Straits-only pilot should then show zero eligible invoices.
+
+The Excel recording demonstrates the original decision. The queue workbook supplies the separate invoices being tested. The opening rule comes from a saved Managed Agent run. New feedback normally calls the live agent, and code calculates eligibility against the selected rows. All data is synthetic.
+
+## Files behind the demo
 
 | File | How to use it |
 |---|---|
@@ -10,15 +23,6 @@
 | [Supplier billing policy §4.2](../../data/approved-sop.md) | Check why a partial delivery can enter review and which controls still apply. The policy is supplied separately from the observation of the operator. |
 | [Saved observations](../../public/recording-demo.json) and [Managed Agent result](../../data/saved-proposal.json) | Inspect the recording timestamps, media fingerprint, tools and calculated preview behind the built-in example. |
 | [Example handoff](../../public/method-example-handoff.md) | See the format of the proposed implementation plan. Generate the plan for your own session from the review screen. |
-
-## What to check
-
-1. Download **Invoice queue workbook** above and upload it in the live app. Choose **Review Excel walkthrough**, then **Show recorded steps**. INV-100 is the historical case used to demonstrate the work. It is excluded from the preview queue.
-2. Open the proposed review. INV-101 and INV-102 qualify under the supplier policy, totalling S$2,000 of invoice value. INV-103 stays on hold because there is no accepted receipt.
-3. Enter **Harbour Industrial is renegotiating its agreement. Pilot with Straits Components first and retain existing controls.**
-4. The Straits-only pilot should show one invoice and S$1,000. Harbour is deferred by scope. Meridian still requires a receipt. Download the draft plan to see the proposed rule and safeguards.
-
-All data is fictional. The video supplies the observed procedure. The uploaded queue supplies the rows for a read-only eligibility calculation. The existing agent recommendation provides the opening rule, and the application recalculates it against the supplied rows. The recorded original agent trace refers to the original queue. No ERP write, payment or automatic approval occurs.
 
 ## Presentation materials
 
@@ -32,8 +36,4 @@ The published cut includes the final founder script, a synthetic Singaporean Eng
 
 The Excel recording and its saved, verified opening proposal are available without a new model call. Feedback normally calls the live Managed Agent. If it times out, Method keeps the previous version. The captioned demo includes an earlier successful feedback run on the same synthetic queue. The optional fixture preview is labeled and does not call Gemini.
 
-## Verify the workbook changes the result
-
-In a copy of the sample queue, change **Accepted** for INV-101 from 40 to 0, save as XLSX, and upload the copy. With the opening Preferred-supplier rule, only Harbour qualifies at S$1,000. A Straits-only pilot then has zero eligible invoices. The historical demonstration does not change. The template supports 1–100 rows and the sample supplier master. Use synthetic data only.
-
-[Slide-by-slide founder pitch guide](Scene-guide.md)
+[Slide-by-slide guide](Scene-guide.md)

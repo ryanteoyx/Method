@@ -5,7 +5,7 @@
 - [Live Cloud Run workspace](https://changedesk-236241165518.asia-southeast1.run.app/)
 - [Narrated founder pitch with captions and transcript](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)
 - [Direct hosted MP4](https://changedesk-236241165518.asia-southeast1.run.app/method-walkthrough.mp4)
-- [Public GitHub repository](https://github.com/ryanteoyx/unwork)
+- [Public GitHub repository](https://github.com/ryanteoyx/Method)
 - [Sample Excel queue](https://changedesk-236241165518.asia-southeast1.run.app/Invoice-queue.xlsx)
 
 ## Project description

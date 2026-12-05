@@ -1,21 +1,19 @@
-# method.
+# Method
 
-**Better ways to work.** Show how you work. Shape what happens next.
+Method helps finance operators turn the judgment they use at work into an automation proposal their technical team can test. An operator shows how they handle one exception. Method finds other cases where the same rule could apply, then lets the operator change the rule and see who would be affected.
 
-An accounts-payable operator demonstrates an invoice exception, reviews a draft procedure, and steers a proposed improvement. The example is historical INV-100. The preview runs against a separate synthetic queue.
+[Watch the 2:50 founder demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html) · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
 
-**[Open the live Cloud Run app](https://changedesk-236241165518.asia-southeast1.run.app/)** · **[Watch the narrated 2:50 demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)** · [Download the demo from GitHub](https://github.com/ryanteoyx/unwork/raw/refs/heads/main/public/method-walkthrough.mp4)
+## Try the invoice review
 
-[Excel workbooks, screen recording and judge guide](docs/demo/README.md)
+1. **Show one decision.** [Open Method](https://changedesk-236241165518.asia-southeast1.run.app/) and choose **Review Excel walkthrough**. In the recording, 100 units were ordered and 40 arrived. The operator checks whether the 40 billed units can enter human review. Choose **Show recorded steps**, then **Finish method review**.
+2. **See what else qualifies.** Method checks a separate pending queue. Straits and Harbour qualify, covering two invoices worth S$2,000. Meridian stays on hold because it has no accepted receipt.
+3. **Add what the agent couldn’t know.** Enter “Harbour is renegotiating its agreement. Start with Straits Components only and keep the existing controls.” The revised proposal covers one invoice worth S$1,000. Harbour is deferred and Meridian stays on hold.
+4. **Take the plan to engineering.** Choose **Review handoff** to inspect the proposed rule, safeguards and first implementation test.
 
-## Try the review
+**Try a different result.** Download the [sample invoice queue](https://changedesk-236241165518.asia-southeast1.run.app/Invoice-queue.xlsx), change **Accepted** for INV-101 from 40 to 0, and upload the saved workbook on the opening screen. Repeat the walkthrough. Only Harbour should qualify initially. A Straits-only pilot should then show zero eligible invoices.
 
-1. Download the [sample invoice queue](public/Invoice-queue.xlsx). In **Invoice exceptions**, upload the workbook or use the built-in queue. Choose **Review Excel walkthrough** to watch the 21-second [historical INV-100 example](public/INV-100.xlsx). Open its saved, timestamped Gemini observations, check supplier policy §4.2, then choose **Finish method review**. To request a fresh Gemini interpretation of a different video, use **Record or upload your own workflow**.
-2. With the unedited sample, read the initial impact preview. INV-101 and INV-102 qualify for review, with S$2,000 of invoice value in scope.
-3. Enter **Start with Straits Components only**. The revised pilot covers INV-101 (S$1,000). INV-102 is deferred by scope, while INV-103 still lacks an accepted receipt.
-4. Download the draft SOP and improvement plan. Inspect the prior version, undo, or reset.
-
-The app does not edit an ERP, approve an invoice, release funds or deploy a workflow. The five-minute handling assumption is synthetic. Invoice value is not savings.
+All data is synthetic. The figures are invoice value eligible for human review. No invoices are approved or paid, and the proposed rule is never deployed.
 
 ## Run locally
 
