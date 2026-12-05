@@ -271,6 +271,7 @@ function drawEvidence() {
       ),
     );
   $("interpretation-text").textContent = interpretation;
+  $("read-interpretation").hidden = !obs.length || interpretation.length < 130;
   $("interpretation-origin").textContent = interpretationStatus;
   $("confirm").textContent = interpretationStatus
     .toLowerCase()
@@ -376,7 +377,9 @@ function draw() {
   $("proposal-title").textContent = ineligibleRecording
     ? evidence?.operationalInsight
       ? "An insight from this recording"
-      : "No matching invoice recommendation."
+      : evidence
+        ? "No matching invoice recommendation."
+        : "Analyze your recording to begin."
     : data?.scope?.kind === "supplier_ids" && data.scope.values?.length === 1
       ? "Pilot partial-delivery review for " +
         receipt.scopeLabel.replace(/ pilot$/, "") +
@@ -388,7 +391,9 @@ function draw() {
   $("minutes").textContent = receipt ? receipt.minutes + " min" : "—";
   $("proposal-summary").textContent = ineligibleRecording
     ? evidence?.operationalInsight ||
-      "The recording is separate from the prepared invoice queue. Load the example to explore its impact."
+      (evidence
+        ? "The recording is separate from the prepared invoice queue. Load the example to explore its impact."
+        : "Choose Analyze with Gemini to generate a draft procedure. No invoice impact has been calculated for this clip.")
     : data?.message ||
       (pending
         ? "Checking the pending queue against the approved supplier policy…"
@@ -795,6 +800,16 @@ $("edit").onclick = () => {
     ],
   );
 };
+$("read-interpretation").onclick = () =>
+  dlg("Interpretation", interpretationStatus, (p) => {
+    piece(p, "p", interpretation);
+    piece(
+      p,
+      "p",
+      "Use Edit to record your correction. A confirmation records your interpretation for this handoff.",
+      "minor",
+    );
+  });
 $("source").onclick = () =>
   dlg("Partial delivery billing", "Supplied source · approved policy", (p) => {
     piece(p, "p", "Straits Supply Demo · version 2 · §4.2", "minor");
@@ -819,11 +834,21 @@ $("view-sop").onclick = () =>
       piece(p, "p", evidence?.label || "Current recording");
       const list = el("ol");
       for (const o of metaObservations()) {
-        const item = piece(
-          list,
-          "li",
-          stamp(o.timestamp_seconds) + " · " + stepAction(o),
+        const item = el("li");
+        const jump = button(stamp(o.timestamp_seconds), "timestamp", () => {
+          $("detail").close();
+          document.dispatchEvent(
+            new CustomEvent("unwork-seek", {
+              detail: { seconds: Number(o.timestamp_seconds) || 0 },
+            }),
+          );
+        });
+        jump.setAttribute(
+          "aria-label",
+          "Play recording at " + stamp(o.timestamp_seconds),
         );
+        item.append(jump, document.createTextNode(" " + stepAction(o)));
+        list.append(item);
         if (stepEdits[stepKey(o)])
           piece(
             item,
@@ -840,6 +865,14 @@ $("view-sop").onclick = () =>
       }
       p.append(list);
       pair(p, interpretationStatus, interpretation);
+      if (evidence?.operationalInsight)
+        pair(p, "Operational insight from Gemini", evidence.operationalInsight);
+      if (evidence?.recommendedImprovement)
+        pair(
+          p,
+          "Suggested improvement from Gemini",
+          evidence.recommendedImprovement,
+        );
       if (!customEvidence || evidence?.applicableToDemo === true)
         pair(p, "Supported by supplied SOP §4.2", approved);
       piece(

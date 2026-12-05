@@ -2,6 +2,8 @@
 
 An accounts-payable operator demonstrates an invoice exception, reviews a draft procedure, and steers a proposed improvement. The example is historical INV-100. The preview runs against a separate synthetic queue.
 
+**[Open the live Cloud Run app](https://changedesk-236241165518.asia-southeast1.run.app/)** · **[Watch the demo with captions](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)**
+
 ## Try the review
 
 1. Play the recording, inspect a timestamp, and compare the interpretation with approved supplier policy §4.2.
@@ -31,6 +33,8 @@ Open http://localhost:8080. Without a server-side Gemini credential the app offe
 | GEMINI_MANAGED_AGENT | Optional override for the managed-agent identifier |
 | GEMINI_AGENT_MODEL | Optional override for the managed-agent model |
 | CHANGEDESK_MODE | Set to fixture to force the labelled deterministic rehearsal |
+| GEMINI_VIDEO_MODEL | Optional video-understanding model for fresh uploads. The saved seed records its original model separately. |
+| VIDEO_RUN_BUDGET | Maximum recording analysis attempts per running instance (15 by default). |
 | LIVE_RUN_BUDGET | Maximum live proposal requests per running server process. A restart resets this allowance; this is not a billing cap. |
 
 ## How it works

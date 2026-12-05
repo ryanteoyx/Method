@@ -4,7 +4,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const API='https://generativelanguage.googleapis.com';
 const LIMIT=12*1024*1024;
 const TYPES=new Set(['video/mp4','video/webm','video/quicktime']);
-const modelId=()=>process.env.GEMINI_VIDEO_MODEL || 'gemini-4-hydrogen';
+const modelId=()=>process.env.GEMINI_VIDEO_MODEL || 'gemini-3.5-flash-lite';
 const apiKey=()=>process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const schema={
   type:'OBJECT',
@@ -80,7 +80,7 @@ export async function analyzeVideo(buffer,type) {
     const duration=uploaded.videoMetadata?.videoDuration?parseFloat(uploaded.videoMetadata.videoDuration):null;
     if(Number.isFinite(duration)&&duration>100)throw new VideoError(422,'Use a recording under 90 seconds for this demo.');
     const response=await googleJSON(API+'/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts:[{fileData:{fileUri:uploaded.uri,mimeType:type}},{text:prompt}]}],generationConfig:{thinkingConfig:{thinkingLevel:'LOW'},responseMimeType:'application/json',responseSchema:schema}})},key);
+      body:JSON.stringify({contents:[{role:'user',parts:[{fileData:{fileUri:uploaded.uri,mimeType:type}},{text:prompt}]}],generationConfig:{thinkingConfig:{thinkingLevel:model==='gemini-3.5-flash-lite'?'MINIMAL':'LOW'},responseMimeType:'application/json',responseSchema:schema}})},key);
     const candidate=response.candidates?.[0]?.content?.parts?.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
     if(!candidate)throw new VideoError(422,'Gemini could not extract visible steps from this recording.');
     let value;
