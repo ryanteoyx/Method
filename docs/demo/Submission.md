@@ -3,7 +3,7 @@
 ## Links for judges
 
 - [Live Cloud Run workspace](https://changedesk-236241165518.asia-southeast1.run.app/)
-- [Narrated founder pitch with captions and transcript](https://ryanteoyx.github.io/Method/)
+- [Watch the 2:50 Method demo](https://ryanteoyx.github.io/Method/)
 - [Direct hosted MP4](https://ryanteoyx.github.io/Method/method-walkthrough.mp4)
 - [Public GitHub repository](https://github.com/ryanteoyx/Method)
 - [Sample Excel queue](https://changedesk-236241165518.asia-southeast1.run.app/Invoice-queue.xlsx)
@@ -34,5 +34,3 @@ Show your work. Discover improvements. Shape the outcome.
 ## How to use the form
 
 The [participant guide](https://goo.gle/justbuildlah) lists separate Prompt Builders and Technical Developers forms. Managed Agents is a sponsor prize available within the form. Use the judging pool appropriate to the team. The form accepts a hosted video URL, one project URL, a project description, team name, team captain and contact email. Team members are optional. Include the live app URL in the description if the public repository is used as the project link. The form locks after sending.
-
-The Singaporean English narration uses Microsoft Wayne. It is presentation audio and does not establish eligibility for a Gemini Audio prize.

@@ -30,7 +30,7 @@ The Excel recording demonstrates the original decision. The queue workbook suppl
 - [Editable PowerPoint with five embedded product recordings](Method-Excel-deck.pptx)
 - [Timed narration script](Voiceover-script.md) and [printable cue cards](Voiceover-cues.pdf)
 
-The published cut includes the final founder script, a synthetic Singaporean English voice (Microsoft Wayne), selectable English captions and a transcript. Its edit compresses labeled processing waits. The Excel recording was analyzed on Cloud Run. The edit brings together actual product sessions using the same synthetic invoice queue.
+The video follows one synthetic invoice queue across several sessions. Processing waits are shortened. The player includes captions and a transcript.
 
 ## If the live provider is slow
 
