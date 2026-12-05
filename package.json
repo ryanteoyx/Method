@@ -1,0 +1,1 @@
+{"name":"changedesk","version":"1.0.0","private":true,"description":"Recording to reviewed operational improvement plan","type":"module","engines":{"node":">=22"},"scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs"}}

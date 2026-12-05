@@ -1,0 +1,79 @@
+import http from 'node:http';
+import {randomUUID,createHash} from 'node:crypto';
+import {createReadStream,existsSync,statSync,readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {pipeline} from 'node:stream/promises';
+import {preview,context,fixtureAction,initialScope} from './preview.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'public');
+const sessions=new Map(); const ttl=2*60*60*1000;
+const error=(code,msg)=>Object.assign(new Error(msg),{http:code});
+const json=(res,code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(obj));};
+async function body(req){let n=0,parts=[];for await(const p of req){n+=p.length;if(n>96000)throw error(413,'Request is too large.');parts.push(p);}try{return JSON.parse(Buffer.concat(parts).toString()||'{}');}catch{throw error(400,'Expected JSON.');}}
+function exampleObs(){try{const d=JSON.parse(readFileSync(path.join(root,'recording-demo.json')));return d.observations??[];}catch{return [];}}
+function observations(data){
+ if(!Array.isArray(data))throw error(400,'Observations must be an array.');
+ return data.slice(0,20).map((o,i)=>({id:String(o.id||'obs-'+(i+1)).slice(0,64),timestamp_seconds:Math.max(0,Number(o.timestamp_seconds)||0),action:String(o.action??o.text??'').slice(0,600),origin:String(o.origin||'recording').slice(0,80)})).filter(o=>o.action);
+}
+const liveEnabled=()=>process.env.CHANGEDESK_MODE!=='fixture'&&Boolean(process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY);
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.ico':'image/x-icon','.md':'text/markdown'};
+const activeLimit=Number(process.env.LIVE_RUN_BUDGET||200);let liveRuns=0;
+function hash(data){return createHash('sha256').update(JSON.stringify(data)).digest('hex');}
+function savedInitial(s){
+ if(!s.sample||s.fixture)return null;
+ try{
+  const v=JSON.parse(readFileSync(path.join(here,'data/saved-proposal.json')));
+  const source=exampleObs();
+  if(!source.length||hash(source)!==v.observationHash||hash(s.obs)!==hash(observations(source)))return null;
+  const receipt=preview(v.scope);
+  if(!v.tools?.some(t=>t.name==='get_work_context'&&t.ok)||!v.tools.some(t=>t.name==='preview_improvement'&&t.ok)||!v.message)return null;
+  return {kind:'proposal',mode:'saved-managed-agent',message:v.message,scope:receipt.scope,receipt,tools:v.tools,generatedAt:v.generatedAt,revisionMode:liveEnabled()?'live-managed-agent':'fixture-preview'};
+ }catch{return null;}
+}
+async function action(s,feedback,prev){
+ if(!prev){const cached=savedInitial(s);if(cached)return cached;}
+ if(!liveEnabled()||s.fixture)return fixtureAction(feedback,prev);
+ if(liveRuns>=activeLimit)throw error(429,'This demo has reached its live request allowance. Use the labelled sample preview.');
+ liveRuns++;
+ try{
+ const {runAgent}=await import('./agent.mjs');return await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>({...context(s.obs),recording_subject:s.sample?'historical demo':'uploaded recording',recording_example:s.sample?context(s.obs).recording_example:null,operator_interpretation:s.interpretation||null,operator_corrections:s.corrections||[]}),interactionId:s.interactionId||undefined});
+ }catch(e){console.error('Managed agent unavailable:',String(e?.code||e?.status||e?.name||'request failed').slice(0,60));throw error(503,'The live Managed Agent did not complete this request. Retry or choose the labelled sample preview. Your previous proposal is unchanged.');}
+}
+function outward(s,over={}){const last=s.history.at(-1);return {...last,sessionId:s.id,...over};}
+async function propose(s,feedback){
+ const previous=s.history.at(-1),a=await action(s,feedback,previous);
+ if(a.interactionId)s.interactionId=a.interactionId;
+ if(a.kind!=='proposal'){
+ if(!previous)throw error(422,a.message||'The agent needs more context to recommend an improvement.');
+ return outward(s,{kind:a.kind,message:a.message,mode:a.mode,tools:a.tools||[]});}
+ const receipt=preview(a.scope);const p={kind:'proposal',sessionId:s.id,version:++s.sequence,parent_version:previous?.version||null,scope:receipt.scope,receipt,message:a.message,mode:a.mode,revisionMode:a.revisionMode||(s.fixture||!liveEnabled()?'fixture-preview':'live-managed-agent'),generatedAt:a.generatedAt||null,tools:a.tools||[],interactionId:a.interactionId||null,user_feedback:feedback,status:'preview'};
+ s.history.push(p);s.updated=Date.now();return p;
+}
+function session(id){let s=sessions.get(id);if(!s||Date.now()-s.updated>ttl)throw error(410,'This preview session expired. Reset to start again.');return s;}
+const requests=new Map();
+function allow(req,max,group){let now=Date.now(),key=group+':'+String(req.socket.remoteAddress||'');let entry=requests.get(key);if(!entry||now-entry.start>60000){entry={n:0,start:now};requests.set(key,entry);}if(++entry.n>max)throw error(429,'Too many requests. Please retry in a minute.');}
+async function handler(req,res){
+ const url=new URL(req.url,'http://localhost'),route=url.pathname;
+ if(route==='/healthz'||route==='/api/status')return json(res,200,{ok:true,mode:liveEnabled()?'live-configured':'fixture-preview',service:'ChangeDesk'});
+ if(req.method==='POST'){
+ if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host;}catch{}if(host!==req.headers.host&&host!==req.headers['x-forwarded-host'])throw error(403,'Cross-site request blocked.');}
+ if(route==='/api/analyze-recording'){allow(req,10,'video');const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
+ if(!['/api/recommend','/api/revise','/api/undo'].includes(route))throw error(404,'Not found.');
+ allow(req,100,'proposals');const d=await body(req);if(!d||typeof d!=='object')throw error(400,'Expected an object.');
+ if(route==='/api/recommend'){if(d.evidenceSource==='upload'&&d.applicableToDemo!==true)throw error(422,'This recording has a procedure, but does not support the invoice pilot.');for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
+ const s={id:randomUUID(),obs:observations(d.observations??exampleObs()),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:d.evidenceSource!=='upload'};const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
+ const s=session(d.sessionId);if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;
+ try{if(route==='/api/undo'){if(s.history.length<2)throw error(400,'There is no earlier proposal.');s.history.pop();const p=s.history.at(-1);s.interactionId=p.interactionId;s.updated=Date.now();return json(res,200,outward(s));}
+ if(typeof d.feedback!=='string'||!d.feedback.trim()||d.feedback.length>1800)throw error(400,'Enter feedback of 1–1,800 characters.');
+ if(d.operatorInterpretation && typeof d.operatorInterpretation.text==='string'){s.interpretation={text:d.operatorInterpretation.text.slice(0,1000),status:String(d.operatorInterpretation.status||'operator comment').slice(0,90)};}
+ if(Array.isArray(d.operatorCorrections))s.corrections=d.operatorCorrections.slice(0,20).flatMap(c=>{const original=s.obs.find(o=>o.id===c?.observationId);return original&&typeof c.correctedAction==='string'?[{observation_id:original.id,original_action:original.action,corrected_action:c.correctedAction.slice(0,600),origin:'operator correction'}]:[];});
+ return json(res,200,await propose(s,d.feedback.trim()));}finally{s.busy=false;}
+ }
+ if(!['GET','HEAD'].includes(req.method))throw error(405,'Method not supported.');
+ const p=path.resolve(root,'.'+decodeURIComponent(route==='/'?'/index.html':route));if(!p.startsWith(root+path.sep)||!existsSync(p)||!statSync(p).isFile())throw error(404,'Not found.');
+ const size=statSync(p).size,headers={'Content-Type':mime[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Accept-Ranges':'bytes','Cache-Control':'no-cache'};let a=0,b=size-1,status=200;
+ if(req.headers.range){const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);if(!m||Number(m[1])>=size){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}a=Number(m[1]);b=m[2]?Math.min(Number(m[2]),b):b;if(b<a)throw error(416,'Invalid media range.');headers['Content-Range']='bytes '+a+'-'+b+'/'+size;status=206;}
+ res.writeHead(status,{...headers,'Content-Length':Math.max(0,b-a+1)});if(req.method==='HEAD'||!size)return res.end();await pipeline(createReadStream(p,{start:a,end:b}),res);
+}
+export const server=http.createServer((req,res)=>handler(req,res).catch(e=>{if(!res.headersSent)json(res,e.http||500,{error:e.http?e.message:'The request could not be completed.'});else if(!res.destroyed)res.end();}));
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('ChangeDesk listening on '+server.address().port));
