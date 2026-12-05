@@ -19,3 +19,11 @@
 4. The Straits-only pilot should show one invoice and S$1,000. Harbour is deferred by scope. Meridian still requires a receipt. Download the draft plan to see the proposed rule and safeguards.
 
 All data is fictional. The app accepts video recordings as analysis input. The Excel workbooks are source and reference materials. No ERP write, payment or automatic approval occurs.
+
+## Presentation materials
+
+- [Watch the 2:50 captioned Excel demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)
+- [Editable PowerPoint with five embedded product recordings](Method-Excel-deck.pptx)
+- [Timed narration script](Voiceover-script.md) and [printable cue cards](Voiceover-cues.pdf)
+
+The published cut is silent with captions for review and voiceover recording. Its edit compresses labeled processing waits. The Excel recording was analyzed on Cloud Run. The edit brings together actual product sessions using the same synthetic invoice queue.

@@ -1,88 +1,82 @@
 WEBVTT
 
-00:00:00.220 --> 00:00:00.985
-Meet Method.
+00:00:00.000 --> 00:00:07.000
+I work in accounts payable. When an invoice gets stuck, I usually know why.
 
-00:00:00.985 --> 00:00:08.639
-An accounts payable operator shows how she handles an exception, then shapes which invoices a new review rule should cover.
+00:00:07.000 --> 00:00:14.000
+To change the software, I explain the rule, write it down, then check it again.
 
-00:00:08.639 --> 00:00:13.231
-Watch what changes when she asks to start with just one supplier.
+00:00:14.000 --> 00:00:20.000
+What if I could just show someone how I do it?
 
-00:00:13.940 --> 00:00:18.158
-Watch the operator handle a historical example in our synthetic workspace.
+00:00:20.000 --> 00:00:25.000
+That’s Method. I show it how I handle one case.
 
-00:00:18.158 --> 00:00:21.225
-The purchase order is for a hundred units.
+00:00:25.000 --> 00:00:30.000
+Gemini finds an improvement. I decide where to try it.
 
-00:00:21.225 --> 00:00:25.059
-Forty were accepted, and Straits Components billed those same forty.
+00:00:30.000 --> 00:00:36.000
+Here’s our example. We ordered a hundred units. Forty arrived.
 
-00:00:25.059 --> 00:00:28.510
-The old rule still waits for the whole order.
+00:00:36.000 --> 00:00:42.000
+Forty were billed. I check the receipt and send the invoice for review.
 
-00:00:28.510 --> 00:00:33.111
-The operator checks the supplier record and sends the invoice to review.
+00:00:42.000 --> 00:00:50.000
+I give Method a recording of that exception. Gemini picks out the steps I took.
 
-00:00:33.820 --> 00:00:36.658
-Gemini turns the recording into timestamped steps.
+00:00:50.000 --> 00:00:56.000
+Each step takes me back to the right moment in the clip.
 
-00:00:36.658 --> 00:00:41.928
-You can jump to the evidence, correct an observation, or confirm the interpretation.
+00:00:56.000 --> 00:01:02.000
+I can check what happened. The supplier policy tells me why it’s allowed.
 
-00:00:41.928 --> 00:00:45.171
-The approved supplier policy is a separate source.
+00:01:02.000 --> 00:01:07.000
+I haven’t asked what to automate. Method has already spotted something.
 
-00:00:45.171 --> 00:00:49.631
-The recording alone cannot tell us why the exception is allowed.
+00:01:07.000 --> 00:01:13.000
+Two other invoices qualify for review. Together, they’re worth two thousand Singapore dollars.
 
-00:00:50.340 --> 00:00:52.672
-Now look at the pending queue.
+00:01:13.000 --> 00:01:18.000
+Meridian stays on hold. We have no accepted receipt.
 
-00:00:52.672 --> 00:00:55.005
-Two more invoices meet that condition.
+00:01:18.000 --> 00:01:26.000
+I can see why. The agent checked our policy and tested the rule against the queue.
 
-00:00:55.005 --> 00:00:58.892
-Together they represent two thousand Singapore dollars of invoice value.
+00:01:26.000 --> 00:01:32.000
+Straits and Harbour both qualify. For my first pilot, that’s too broad.
 
-00:00:58.892 --> 00:01:02.391
-Meridian stays on hold because nothing has been received.
+00:01:32.000 --> 00:01:39.000
+Here’s what the agent couldn’t know. Harbour is renegotiating its agreement.
 
-00:01:03.100 --> 00:01:05.744
-But the operator wants a smaller rollout.
+00:01:39.000 --> 00:01:44.000
+I want to start with Straits and keep our existing controls.
 
-00:01:05.744 --> 00:01:07.633
-Start with Straits Components only.
+00:01:44.000 --> 00:01:52.000
+I tell Method that in my own words. It checks the narrower pilot against the same invoices.
 
-00:01:07.633 --> 00:01:10.654
-This is a live Gemini Managed Agent request.
+00:01:52.000 --> 00:01:58.000
+Now just one invoice qualifies. One thousand Singapore dollars can enter review.
 
-00:01:10.654 --> 00:01:17.831
-The agent reads the work context and asks the preview tool to calculate the consequences of the new scope.
+00:01:58.000 --> 00:02:04.000
+Harbour is deferred because I changed the scope. Meridian still needs a receipt.
 
-00:01:18.540 --> 00:01:23.705
-Now only one invoice qualifies, worth one thousand Singapore dollars.
+00:02:04.000 --> 00:02:08.000
+Same safeguards. Smaller pilot.
 
-00:01:23.705 --> 00:01:27.320
-Harbour is deferred by the operator’s choice.
+00:02:08.000 --> 00:02:15.000
+Now I have a Straits-only plan. It names the invoice and the checks that still apply.
 
-00:01:27.320 --> 00:01:29.903
-Meridian still needs a receipt.
+00:02:15.000 --> 00:02:23.000
+I can hand this to the team with a clear first test. No invoice has been paid.
 
-00:01:29.903 --> 00:01:31.452
-The pilot changed.
+00:02:23.000 --> 00:02:30.000
+Gemini reads the recording. The Managed Agent checks the supplier policy and the invoice queue.
 
-00:01:31.452 --> 00:01:34.551
-The approved company policy stayed intact.
+00:02:30.000 --> 00:02:37.000
+A separate tool calculates which invoices qualify and adds up their value.
 
-00:01:35.260 --> 00:01:42.000
-The operator can inspect the earlier version, undo the change, or save the revised plan.
+00:02:37.000 --> 00:02:43.000
+When I change the scope, the agent runs that check again.
 
-00:01:42.000 --> 00:01:47.392
-The download includes the procedure, evidence, affected invoices and an acceptance example.
-
-00:01:47.392 --> 00:01:50.088
-No invoice was approved or paid.
-
-00:01:50.088 --> 00:01:55.031
-One correction shaped a plan the operator can actually hand over.
+00:02:43.000 --> 00:02:50.000
+I showed the work. My judgment shaped the pilot. That’s Method.
