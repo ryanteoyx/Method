@@ -1,0 +1,8 @@
+[
+ {"id":"initial","prompt":"","kind":"proposal","revision":1,"scope":["Preferred"],"eligible":["INV-101","INV-102"],"total":200000},
+ {"id":"narrow","prompt":"Start with Straits Components only","kind":"proposal","revision":2,"scope":["SUP-STRAITS"],"eligible":["INV-101"],"total":100000},
+ {"id":"clarify","prompt":"Keep this small","kind":"clarification","revision":2,"scope":["SUP-STRAITS"],"eligible":["INV-101"],"total":100000},
+ {"id":"explain","prompt":"Why is Meridian INV-103 still waiting for a receipt?","kind":"explanation","revision":2,"scope":["SUP-STRAITS"],"eligible":["INV-101"],"total":100000},
+ {"id":"widen","prompt":"Widen the pilot to all Preferred suppliers","kind":"proposal","revision":3,"scope":["Preferred"],"eligible":["INV-101","INV-102"],"total":200000},
+ {"id":"undo","action":"undo","kind":"proposal","revision":2,"scope":["SUP-STRAITS"],"eligible":["INV-101"],"total":100000}
+]

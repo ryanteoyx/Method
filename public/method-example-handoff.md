@@ -52,8 +52,11 @@ Saved Gemini video analysis
 ## Operational insight from the recording
 INV-100 was placed on full-order hold waiting for 100 units despite PO-100-1 having 40 accepted units and SUP-STRAITS being configured for separate partial invoices.
 
-## Suggested improvement from Gemini
+## Original Gemini suggestion · unapproved
 Automatically release or route partial invoices for review when accepted delivery matches billed quantity and the supplier record specifies separate partial invoices.
+
+## Allowed in this proposal · human review only
+The supplied policy allows an eligible invoice to enter human review. Automatic release, approval and payment are outside this proposal. All existing controls still apply.
 
 ## Operator interpretation
 Status — Confirmed by you

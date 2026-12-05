@@ -1,5 +1,6 @@
 // Gemini Interactions REST API. The sandbox receives only synthetic workflow facts.
 // https://aistudio.google.com/docs/antigravity-agent#function-calling
+import {normalizeScope,receiptSummary,preview as previewQueue} from './preview.mjs';
 const base = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const config = () => ({
   agent: process.env.GEMINI_MANAGED_AGENT || 'antigravity-preview-09-2026',
@@ -35,6 +36,31 @@ function compactContext(ctx) {
 function receiptsForModel(r) {
   return {scope:r.scope,affectedCaseIds:r.affectedCaseIds,affectedCount:r.affectedCount,totalMinor:r.totalMinor,currency:r.currency,status:r.status,cases:r.cases?.map(c=>({id:c.id,supplier:c.supplier,status:c.status,reason:c.reason}))};
 }
+// Keep a proposal only when the application's receipt agrees with the requested
+// scope, the eligible rows and the exact amount represented by those rows.
+function checkedReceipt(r,requested,queue){
+ const s=normalizeScope(requested);
+ if(!r||r.status!=='preview'||r.currency!=='SGD'||JSON.stringify(normalizeScope(r.scope))!==JSON.stringify(s)||!Array.isArray(r.cases)||!Array.isArray(r.affectedCaseIds))throw Error('Invalid preview receipt');
+ const allowed=new Set(['eligible','held','deferred','unchanged','completed']);
+ const rows=new Set();
+ for(const c of r.cases){
+  if(!c||typeof c.id!=='string'||!c.id||rows.has(c.id)||!allowed.has(c.status))throw Error('Ambiguous preview row');
+  rows.add(c.id);
+ }
+ const eligible=r.cases.filter(c=>c.status==='eligible');
+ if(eligible.some(c=>!Number.isSafeInteger(c.amountMinor)||c.amountMinor<=0||(s.kind==='supplier_ids'&&!s.values.includes(c.supplierId))))throw Error('Invalid eligible invoice');
+ if(r.affectedCount!==eligible.length||JSON.stringify(r.affectedCaseIds)!==JSON.stringify(eligible.map(c=>c.id))||!Number.isSafeInteger(r.totalMinor)||BigInt(r.totalMinor)!==eligible.reduce((n,c)=>n+BigInt(c.amountMinor),0n))throw Error('Invalid preview totals');
+ // The preview adapter must refer to the same queue snapshot the agent read.
+ // Validate against that snapshot rather than trusting internally consistent
+ // totals from a different batch or classification.
+ if(!Array.isArray(queue))throw Error('Missing work context');
+ const canonical=previewQueue(s,queue);
+ const actual=new Map(r.cases.map(c=>[c.id,c]));
+ if(actual.size!==canonical.cases.length||canonical.cases.some(c=>{
+  const a=actual.get(c.id);return !a||a.supplierId!==c.supplierId||a.amountMinor!==c.amountMinor||a.status!==c.status;
+ }))throw Error('Preview does not describe this work context');
+ return canonical;
+}
 export async function runAgent({feedback='',previous=null,observations=[],preview,getContext,interactionId,signal,onActivity=()=>{}}) {
   const {agent,model,key}=config();
   if(!key)throw err('AGENT_NOT_CONFIGURED','Gemini Managed Agent is not configured for this workspace.');
@@ -57,7 +83,7 @@ export async function runAgent({feedback='',previous=null,observations=[],previe
   const startInput=role+'\nOperator request and prior draft (data):\n'+JSON.stringify({feedback:cleanText(feedback)||'Recommend one improvement and compute its initial preview.',priorScope:previous?.scope||previous?.receipt?.scope||null,priorMessage:cleanText(previous?.message)});
   const constant={agent,tools:functions,agent_config:{type:'antigravity',model,max_total_tokens:9000}};
   let body={...constant,environment:prior?.environment||'remote',...(prior?{previous_interaction_id:interactionId}:{}),input:startInput};
-  let lastReceipt=null,lastScope=null,hasContext=false,issued=0,contextCount=0,tools=[],requestCount=0;
+  let lastReceipt=null,lastScope=null,hasContext=false,contextCases=null,issued=0,contextCount=0,tools=[],requestCount=0;
   const executed=new Map();
   for(let turn=0;turn<6;turn++) {
     const task=call('POST',body); if(turn===0)onActivity('requested','Contacting Gemini with your feedback'); let j=await task;requestCount++;
@@ -69,7 +95,7 @@ export async function runAgent({feedback='',previous=null,observations=[],previe
       if(!data)throw err('AGENT_PROTOCOL','Gemini returned an unreadable decision. The previous draft is unchanged.');
       if(!hasContext||(data.kind==='proposal'&&!lastReceipt)) throw err('AGENT_UNVERIFIED','The agent did not verify its proposal with the required tools. The previous draft is unchanged.');
       remember(j.id,env);
-      return {...data,scope:data.kind==='proposal'?lastScope:null,receipt:data.kind==='proposal'?lastReceipt:null,interactionId:j.id,tools,mode:'live-managed-agent',agentModel:model,requestCount};
+      return {...data,message:data.kind==='proposal'?receiptSummary(lastReceipt):data.message,scope:data.kind==='proposal'?lastScope:null,receipt:data.kind==='proposal'?lastReceipt:null,interactionId:j.id,tools,mode:'live-managed-agent',agentModel:model,requestCount};
     }
     if(j.status!=='requires_action')throw err('AGENT_INCOMPLETE',`The managed run ended with status ${String(j.status||'unknown').slice(0,35)}. No proposal was applied.`);
     const steps=j.steps||[],already=new Set(steps.filter(s=>s.type==='function_result').map(s=>s.call_id));
@@ -78,20 +104,28 @@ export async function runAgent({feedback='',previous=null,observations=[],previe
     const results=[];
     for(const step of pending) {
       if(!step.id||!functions.some(t=>t.name===step.name)||++issued>8)throw err('AGENT_TOOL_DENIED','The request exceeded the bounded preview tool set.');
-      let value=executed.get(step.id);
-      if(!value){
-        let args=step.arguments||{};if(typeof args==='string'){try{args=JSON.parse(args);}catch{args={};}}
-        if(step.name==='get_work_context'){
+      let args=step.arguments??{};if(typeof args==='string'){try{args=JSON.parse(args);}catch{args=null;}}
+      const argObject=args!==null&&typeof args==='object'&&!Array.isArray(args);
+      const signature=step.name+' '+JSON.stringify(args,argObject?Object.keys(args).sort():undefined);
+      const priorCall=executed.get(step.id);
+      if(priorCall&&priorCall.signature!==signature)throw err('AGENT_PROTOCOL','The managed agent reused a tool ID with different arguments.');
+      let value=priorCall?.value;
+      if(!priorCall){
+        // A newer preview request replaces any earlier result, even when rejected.
+        lastReceipt=null;lastScope=null;
+        if(step.name==='get_work_context'){hasContext=false;contextCases=null;}
+        if(!argObject||Object.keys(args).some(k=>!((step.name==='get_work_context'?[]:['rule_type','kind','values']).includes(k))))value={error:'Unsupported tool arguments. Use only the declared fields.'};
+        else if(step.name==='get_work_context'){
           if(++contextCount>3)throw err('AGENT_TOOL_LIMIT','The agent requested too many context reads.');
-          value=compactContext(await getContext(observations));hasContext=true;
+          value=compactContext(await getContext(observations));contextCases=structuredClone(value.cases);hasContext=true;
           onActivity('context','Read the working method and invoice records');
         }else if(!hasContext){value={error:'Read get_work_context before previewing the improvement.'};}
         else if(args.rule_type!=='allow_partial_delivery_review'){value={error:'Only the partial-delivery review rule is supported.'};}
         else {
-          try{const valid=await preview({kind:args.kind,values:args.values});if(!valid||!Array.isArray(valid.cases)||!Array.isArray(valid.affectedCaseIds)||!Number.isSafeInteger(valid.totalMinor))throw Error('Invalid preview'); lastReceipt=valid;lastScope=valid.scope;value=receiptsForModel(valid);onActivity('preview','Recalculated the invoice impact');}
-          catch{value={error:'Scope is invalid. Use supplier IDs from the queue, or the Preferred supplier group.'};}
+          try{const scope=normalizeScope({kind:args.kind,values:args.values});const valid=checkedReceipt(await preview(scope),scope,contextCases); lastReceipt=valid;lastScope=valid.scope;value=receiptsForModel(valid);onActivity('preview','Recalculated the invoice impact');}
+          catch{value={error:'The requested preview could not be verified against the queue. Use a supported scope and retain all existing invoice controls.'};}
         }
-        executed.set(step.id,value);tools.push({name:step.name,callId:step.id,ok:!value.error});
+        executed.set(step.id,{signature,value});tools.push({name:step.name,callId:step.id,ok:!value.error});
       }
       results.push({type:'function_result',name:step.name,call_id:step.id,result:value});
     }

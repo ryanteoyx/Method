@@ -2876,3 +2876,9 @@ dialog,
     animation: none !important;
   }
 }
+
+.demo-entry{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#63736a;margin:7px 0 0;font-size:12px}
+.demo-entry a{display:inline-flex;align-items:center;gap:4px;color:#375940;font-weight:650;text-decoration:none}
+.demo-entry a:hover,.demo-entry a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.demo-entry svg{width:14px;height:14px}
+@media(max-width:740px){.demo-entry{font-size:11px;gap:6px;max-width:300px}.demo-entry svg{width:12px;height:12px}}

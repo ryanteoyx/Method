@@ -1,0 +1,31 @@
+# How Method verifies an improvement
+
+Method previews one accounts-payable rule against a synthetic queue. Its output is a reviewable plan. It has no ERP connector, approval authority or payment function.
+
+| Stage | Who decides | How the result is checked |
+| --- | --- | --- |
+| Observe | Gemini extracts actions, timestamps and invoice facts from the uploaded clip. | The server checks the structure, timestamps and evidence against the sample case. It issues a short-lived handle to the original analysis. Missing evidence prevents attaching the sample invoice queue. |
+| Understand | The operator reviews and corrects the draft procedure. | The agent receives original observations and separately attributed corrections. An operator edit cannot replace approved policy. |
+| Recommend | Gemini Managed Agent reads the context and requests a pilot scope. | An application function validates the scope, applies invoice controls and computes eligible cases and SGD value in integer cents. |
+| Refine | The agent requests a new preview or asks a clarifying question. | Only the latest verified preview can create a revision. Receipt validation checks the exact queue, scope, statuses, IDs and totals. Visible scope summaries use that receipt. A clarification retains the current revision. |
+| Handoff | The operator inspects or downloads the current plan. | The UI exports the current receipt, source observations, corrections, assumptions and unchanged controls. A failed revision preserves the previous proposal and requires an explicit retry or keep decision. |
+
+## Reproduce the checks
+
+Run `npm run check` with Node 22 or later. No secrets, network calls to Google or paid model use are needed. GitHub Actions runs the same command on pushes and pull requests. The HTTP scenarios run on a temporary local port.
+
+The six reference scenarios cover opening the broad pilot, narrowing to Straits, clarifying an ambiguous request, explaining the missing receipt, widening the pilot and undoing. Every scenario checks the exact amount, eligible invoice IDs, revision, five holds and completed history. The evaluation answer key is never sent to Gemini. Provider transport tests use controlled responses to exercise the managed-agent protocol, invalid or superseded tool results, recording validation and failure handling.
+
+To check a hosted service with real Gemini, run the following explicitly. The opening uses the labelled saved provider result. The short run then makes one live feedback request. Omitting `--smoke` exercises four live feedback turns including clarification and widening. Each turn can make multiple provider requests and incur charges.
+
+```sh
+node scripts/evaluate.mjs --live --base https://changedesk-236241165518.asia-southeast1.run.app --smoke --out /tmp/method-live.json
+```
+
+The report identifies the execution mode, scenarios completed and observed latency. A missing live receipt, wrong mode, wrong value, wrong hold, failed response or skipped dependent case fails the run. These scenarios are acceptance checks on a small known queue. They do not measure general accounting accuracy or establish a production success rate.
+
+## Operational limits
+
+The service runs on one Cloud Run instance. Sessions and recording verification handles are temporary and can disappear after an instance restart. Export a handoff to keep it. The public demo has finite per-instance allowances; a restart can reset them. They are not an account spending cap. Provider timeouts and upstream quotas can still interrupt a live revision. The saved walkthrough and explicitly labelled fixture mode remain available. The application logs the turn outcome and elapsed time without recording prompts, invoice content, proof handles or credentials in its own turn log.
+
+The demo covers distinct order lines, exact unit prices and whole-unit quantities. Ambiguous shared receipt allocations stay held for review. Real ERP integrations, durable approvals, accounting reconciliation, identity, multi-tenant isolation and production billing controls are outside its scope.

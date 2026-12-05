@@ -9,6 +9,8 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "eval": "node scripts/evaluate.mjs",
+    "check": "npm test && npm run eval"
   }
 }

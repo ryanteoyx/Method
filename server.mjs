@@ -47,9 +47,16 @@ async function action(s,feedback,prev){
  if(!liveEnabled()||s.fixture)return fixtureAction(feedback,prev);
  if(liveRuns>=activeLimit)throw error(429,'This demo has reached its live request allowance. Use the labelled sample preview.');
  liveRuns++;
+ const began=Date.now();let result='failed';
  try{
- const {runAgent}=await import('./agent.mjs');return await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>agentContext(s,prev),onActivity:(stage,label)=>mark(s,stage,label),interactionId:s.interactionId||undefined});
- }catch(e){console.error('Managed agent unavailable:',String(e?.code||e?.status||e?.name||'request failed').slice(0,60));throw error(503,'The live Managed Agent did not complete this request. Retry or choose the labelled sample preview. Your previous proposal is unchanged.');}
+ const {runAgent}=await import('./agent.mjs');const answer=await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>agentContext(s,prev),onActivity:(stage,label)=>mark(s,stage,label),interactionId:s.interactionId||undefined});result=answer.kind;return answer;
+  }catch(e){
+   result=String(e?.code||'failure').slice(0,60);
+   if(e?.httpStatus===429)throw error(429,'Gemini reached its event quota. Keep this version, use the sample, or retry later.');
+   if(e?.code==='AGENT_CONNECTION')throw error(503,'Gemini did not respond in time or could not be reached.');
+   if(e?.code==='AGENT_UNVERIFIED'||e?.code==='AGENT_PROTOCOL')throw error(502,'Gemini did not return a verified decision.');
+   throw error(503,'The live Managed Agent could not finish this request.');
+ }finally{console.info(JSON.stringify({event:'method.agent.turn',outcome:result,elapsedMs:Date.now()-began}));}
 }
 function outward(s,over={}){const last=s.history.at(-1);return {...last,sessionId:s.id,...over};}
 async function propose(s,feedback){
@@ -76,9 +83,18 @@ async function handler(req,res){
  if(route==='/api/analyze-recording'){allow(req,6,'video');if(videoRuns>=Number(process.env.VIDEO_RUN_BUDGET||15))throw error(429,'This demo has reached its recording analysis allowance. The saved example remains available.');if(/^video\/(mp4|webm|quicktime)/.test(req.headers['content-type']||''))videoRuns++;const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
  if(!['/api/recommend','/api/revise','/api/undo'].includes(route))throw error(404,'Not found.');
  allow(req,100,'proposals');const d=await body(req);if(!d||typeof d!=='object')throw error(400,'Expected an object.');
- if(route==='/api/recommend'){if(d.evidenceSource==='upload'&&d.applicableToDemo!==true)throw error(422,'This recording has a procedure, but does not support the invoice pilot.');for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
- const s={id:randomUUID(),obs:observations(d.observations??exampleObs()),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:d.evidenceSource!=='upload'};const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
- const s=session(d.sessionId);if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;
+ if(route==='/api/recommend'){
+  const uploaded=d.evidenceSource==='upload', sample=exampleObs();
+  if(d.evidenceSource&&!['upload','demo','sample'].includes(d.evidenceSource))throw error(422,'Unknown evidence source.');
+  let evidence;
+  if(uploaded){const {lookupRecordingProof}=await import('./recording-proof.mjs');evidence=lookupRecordingProof(d.recordingProof,d);}
+  else if(d.observations!==undefined&&JSON.stringify(observations(d.observations))!==JSON.stringify(observations(sample)))throw error(422,'The saved sample must use its original observations. Use a verified recording for a new procedure.');
+  for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
+  const s={id:randomUUID(),obs:observations(uploaded?evidence.observations:sample),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:!uploaded};
+  const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
+ const s=session(d.sessionId);
+ const original={interpretation:s.interpretation,corrections:s.corrections,interactionId:s.interactionId};
+ if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;
  try{if(route==='/api/undo'){if(s.history.length<2)throw error(400,'There is no earlier proposal.');s.history.pop();const p=s.history.at(-1);s.turns=(s.turns||[]).filter(t=>t.revision<=p.version);s.interactionId=p.interactionId;s.updated=Date.now();return json(res,200,outward(s));}
  if(typeof d.feedback!=='string'||!d.feedback.trim()||d.feedback.length>1800)throw error(400,'Enter feedback of 1–1,800 characters.');
  if(d.operatorInterpretation && typeof d.operatorInterpretation.text==='string'){s.interpretation={text:d.operatorInterpretation.text.slice(0,1000),status:String(d.operatorInterpretation.status||'operator comment').slice(0,90)};}
@@ -92,7 +108,7 @@ async function handler(req,res){
    s.activity.state='done';
   }
   return json(res,200,r);
- }catch(e){if(s.activity)s.activity.state='failed';throw e;}
+ }catch(e){Object.assign(s,original);if(s.activity)s.activity.state='failed';throw e;}
  }finally{s.busy=false;}
  }
  if(!['GET','HEAD'].includes(req.method))throw error(405,'Method not supported.');

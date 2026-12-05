@@ -57,3 +57,5 @@ All case inputs and demonstration materials are synthetic. Source is licensed un
 [Managed Agent implementation and live integration checks](docs/managed-agent.md)
 
 [Design rationale and Mobbin references](docs/design-references.md)
+
+[Architecture, evaluation scenarios and operating limits](docs/architecture-and-evaluations.md)

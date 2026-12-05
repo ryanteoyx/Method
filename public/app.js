@@ -38,7 +38,7 @@ const button = (label, cls, fn) => {
   return n;
 };
 const empty = (n) => n.replaceChildren();
-const curr = (v) =>
+const curr = (v) => !Number.isFinite(v) ? "Unverified amount" :
   "S$" +
   new Intl.NumberFormat("en-SG", { maximumFractionDigits: 2 }).format(v / 100);
 const stamp = (n) =>
@@ -49,6 +49,8 @@ const broadInterpretation =
   "Preferred suppliers can separately bill accepted partial deliveries. Is that the rule behind this example?";
 const approved =
   "Preferred suppliers may submit separate invoices for accepted partial deliveries. An invoice may enter review before the whole order arrives when its billed quantity is covered by accepted receipts that are still unallocated.";
+const reviewBoundary = "The supplied policy allows an eligible invoice to enter human review. Automatic release, approval and payment are outside this proposal. All existing controls still apply.";
+const matchesInvoiceContext = () => !customEvidence || (evidence?.applicableToDemo === true && Boolean(data?.receipt));
 const safe = (x) => String(x || "").trim();
 let progressTimer = null;
 let revisionFailed = false,
@@ -167,12 +169,15 @@ async function post(path, body, signal) {
   } catch {
     throw new Error("The server did not return a proposal. Please try again.");
   }
-  if (!r.ok)
-    throw new Error(
+  if (!r.ok) {
+    const error = new Error(
       typeof result.error === "string"
         ? result.error
         : result.message || "The request did not finish. Please try again.",
     );
+    error.status = r.status;
+    throw error;
+  }
   return result;
 }
 function metaObservations() {
@@ -334,6 +339,8 @@ function row(c, prev) {
 function updateControls() {
   const has = !!data?.receipt,
     can = has && !pending && !ineligibleRecording;
+  $("try-example").hidden = customEvidence || !has;
+  $("demo-divider").hidden = $("try-example").hidden;
   $("save").disabled = ineligibleRecording
     ? !metaObservations().length || pending
     : !can || revisionFailed;
@@ -636,6 +643,7 @@ function animateImpact(from, to) {
   requestAnimationFrame(ticks);
 }
 function responseValid(a) {
+  const r = a?.receipt;
   return (
     a?.kind === "proposal" &&
     a.sessionId &&
@@ -643,7 +651,10 @@ function responseValid(a) {
     a.receipt &&
     Array.isArray(a.receipt.cases) &&
     Number.isFinite(a.receipt.totalMinor) &&
-    Number.isFinite(a.receipt.affectedCount)
+    Number.isFinite(a.receipt.affectedCount) &&
+    Number.isFinite(r.minutes) && typeof r.scopeLabel === "string" &&
+    ["supplier_group","supplier_ids"].includes(r.scope?.kind) &&
+    r.cases.length > 0 && r.cases.every(c => c && typeof c.id === "string" && typeof c.supplier === "string" && typeof c.reason === "string" && (Number.isSafeInteger(c.amountMinor) || (c.amountMinor === null && c.status === "held")) && ["eligible","deferred","held","completed","unchanged"].includes(c.status))
   );
 }
 async function initialize(mode = null) {
@@ -666,11 +677,10 @@ async function initialize(mode = null) {
     const a = await post(
       "/api/recommend",
       {
-        observations: metaObservations(),
         ...(customEvidence
           ? {
               evidenceSource: "upload",
-              applicableToDemo: evidence?.applicableToDemo === true,
+              recordingProof: evidence?.recordingProof,
             }
           : {}),
         ...(mode ? { mode } : {}),
@@ -689,6 +699,11 @@ async function initialize(mode = null) {
   } catch (e) {
     if (n !== generation || e.name === "AbortError") return;
     renderErrors = e.message;
+    if (customEvidence && e.status === 422 && /recording|clip|evidence/i.test(e.message)) {
+      ineligibleRecording = true;
+      announce(e.message + " Your recording procedure is still available to save.", true);
+      return;
+    }
     announce("The proposal could not load. " + e.message, true);
     const note = $("feedback-notice");
     note.append(
@@ -736,8 +751,9 @@ async function revise(text) {
       activeAbort?.signal,
     );
     if (n !== generation) return;
+    if (a.sessionId !== old.sessionId) throw Error("The response belongs to another session.");
     if (a.kind === "proposal") {
-      if (!responseValid(a))
+      if (!responseValid(a) || a.version <= old.version || a.parent_version !== old.version)
         throw Error(
           "The new preview was incomplete. Your previous proposal is still available.",
         );
@@ -768,6 +784,7 @@ async function revise(text) {
       });
       $("feedback").value = "";
     } else if (["clarification", "explanation"].includes(a.kind)) {
+      if (a.version !== old.version || !safe(a.message)) throw Error("The response did not match the current revision.");
       feedbackLog.push({
         text: feedback,
         response: a.message,
@@ -784,7 +801,7 @@ async function revise(text) {
     if (n !== generation || e.name === "AbortError") return;
     revisionFailed = true;
     lastFailedFeedback = feedback;
-    announce("Your previous proposal is unchanged. " + e.message, true);
+    announce("No new revision is displayed. " + e.message, true);
     $("feedback-notice").append(
       document.createTextNode(" "),
       button("Retry feedback", "inline-link", () => revise(lastFailedFeedback)),
@@ -818,8 +835,8 @@ async function undo() {
       activeAbort?.signal,
     );
     if (n !== generation) return;
-    if (!responseValid(a))
-      throw Error("Could not restore the previous version.");
+    if (!responseValid(a) || a.sessionId !== data.sessionId || a.version !== history.at(-1)?.version)
+      throw Error("Could not verify the restored version.");
     history.pop();
     data = a;
     feedbackLog.push({
@@ -838,6 +855,9 @@ async function undo() {
     }
   }
 }
+$("try-example").addEventListener("click", () => {
+  if (!$("scope-chip").disabled) requestAnimationFrame(() => $("scope-chip").focus({preventScroll:true}));
+});
 $("feedback").addEventListener("input", updateControls);
 $("feedback").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -982,11 +1002,13 @@ $("view-sop").onclick = () =>
       if (evidence?.recommendedImprovement)
         pair(
           p,
-          "Suggested improvement from Gemini",
+          "Original Gemini suggestion · unapproved",
           evidence.recommendedImprovement,
         );
-      if (!customEvidence || evidence?.applicableToDemo === true)
+      if (matchesInvoiceContext()) {
+        pair(p, "Allowed in this proposal · human review only", reviewBoundary);
         pair(p, "Supported by supplied SOP §4.2", approved);
+      }
       piece(
         p,
         "p",
@@ -1152,11 +1174,12 @@ function sopMarkdown() {
       : []),
     ...(evidence?.recommendedImprovement
       ? [
-          "## Suggested improvement from Gemini",
+          "## Original Gemini suggestion · unapproved",
           evidence.recommendedImprovement,
           "",
         ]
       : []),
+    ...(matchesInvoiceContext() ? ["## Allowed in this proposal · human review only",reviewBoundary,""] : []),
     "## Operator interpretation",
     "Status — " + interpretationStatus,
     "",
@@ -1170,7 +1193,7 @@ function sopMarkdown() {
     "Duplicate, unit-price, supplier-verification and payment-approval controls remain in force. Standard suppliers retain the full-order requirement.",
   ];
   return (
-    customEvidence && evidence?.applicableToDemo !== true
+    !matchesInvoiceContext()
       ? a.slice(0, a.indexOf("## Approved supplier policy"))
       : a
   ).join("\n");
@@ -1347,12 +1370,12 @@ async function reset() {
   stepEdits = {};
   revisionFailed = false;
   $("feedback").value = "";
-  interpretation = broadInterpretation;
+  interpretation = baseEvidence?.interpretation || broadInterpretation;
   interpretationStatus = "Inferred · please confirm";
   evidence = baseEvidence;
   await recorderMount?.reset?.();
   await initialize(savedMode);
-  toast("Demo reset to the original proposal.");
+  if (data?.receipt) toast("Demo reset to the original proposal.");
 }
 $("reset").onclick = () => {
   if (!history.length && !feedbackLog.length && !customEvidence) {
@@ -1395,6 +1418,9 @@ async function evidenceChanged(newEvidence) {
   }
   generation++;
   activeAbort?.abort();
+  if ($("detail").open) $("detail").close();
+  revisionFailed = false;
+  $("feedback").value = "";
   customEvidence = true;
   stepEdits = {};
   evidence = newEvidence;
@@ -1407,6 +1433,11 @@ async function evidenceChanged(newEvidence) {
     newEvidence?.interpretation ||
     "The recording needs an interpretation before a review proposal can be made.";
   interpretationStatus = "Inferred · please confirm";
+  if (newEvidence?.applicableToDemo === true && !safe(newEvidence.recordingProof)) {
+    draw();
+    announce("Your procedure is available. Choose Analyze with Gemini again to verify the recording before previewing invoice impact.", true);
+    return;
+  }
   if (newEvidence?.applicableToDemo === true) {
     await initialize(savedMode);
     return;
