@@ -30,7 +30,8 @@ try{
  assert.equal(x.cases.find(v=>v.id==='INV-102')?.status,c.scope.includes('Preferred')?'eligible':'deferred');
  if(remote){assert.equal(out.mode,c.id==='initial'?'saved-managed-agent':'live-managed-agent');assert(out.tools?.some(v=>v.name==='get_work_context'&&v.ok));if(c.kind==='proposal')assert(out.tools.some(v=>v.name==='preview_improvement'&&v.ok));}
  else assert.equal(out.mode,'fixture-preview');
- if(c.kind==='clarification')assert.match(out.message,/\?/);
+ if(c.kind==='clarification'){assert.match(out.message,/\?/);assert.match(out.message,/supplier|Straits|Harbour|pilot|scope/i);}
+ if(c.id==='explain'){assert.match(out.message,/receipt|receiv|deliver|accept/i);assert.match(out.message,/no |not |missing|without|zero|none|hasn.t|lack|0\s+(?:units|accepted)/i);}
  results.push({scenario:c.id,pass:true,ms:Math.round(performance.now()-t),mode:out.mode,version:out.version,totalMinor:x.totalMinor});previous=out;
  }catch(e){results.push({scenario:c.id,pass:false,ms:Math.round(performance.now()-t),reason:e.message});process.exitCode=1;break;}
  }
