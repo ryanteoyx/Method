@@ -1,0 +1,2 @@
+{"case":"synthetic invoice","pass":true,"source":"gemini-video","model":"gemini-3.5-flash-lite","observations":4,"eligible":true,"proofCheckStatus":200,"elapsedMs":16332}
+{"case":"synthetic unrelated clip","pass":true,"source":"gemini-video","model":"gemini-3.5-flash-lite","observations":2,"eligible":false,"proofCheckStatus":422,"elapsedMs":13940}

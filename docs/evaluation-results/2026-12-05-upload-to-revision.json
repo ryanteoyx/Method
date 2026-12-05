@@ -1,0 +1,18 @@
+{
+  "pass": true,
+  "extraction": "gemini-video",
+  "initial": "live-managed-agent",
+  "revision": 2,
+  "scope": [
+    "SUP-HARBOUR"
+  ],
+  "eligible": [
+    "INV-102"
+  ],
+  "totalMinor": 100000,
+  "tools": [
+    "get_work_context",
+    "preview_improvement"
+  ],
+  "elapsedMs": 76296
+}

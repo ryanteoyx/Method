@@ -1,0 +1,57 @@
+{
+  "startedAt": "2026-12-05T05:58:11.211Z",
+  "source": "hosted real provider (opening cached)",
+  "base": "https://changedesk-236241165518.asia-southeast1.run.app",
+  "planned": 6,
+  "results": [
+    {
+      "scenario": "initial",
+      "pass": true,
+      "ms": 424,
+      "mode": "saved-managed-agent",
+      "version": 1,
+      "totalMinor": 200000
+    },
+    {
+      "scenario": "narrow",
+      "pass": true,
+      "ms": 27267,
+      "mode": "live-managed-agent",
+      "version": 2,
+      "totalMinor": 100000
+    },
+    {
+      "scenario": "clarify",
+      "pass": true,
+      "ms": 21186,
+      "mode": "live-managed-agent",
+      "version": 2,
+      "totalMinor": 100000
+    },
+    {
+      "scenario": "explain",
+      "pass": true,
+      "ms": 20957,
+      "mode": "live-managed-agent",
+      "version": 2,
+      "totalMinor": 100000
+    },
+    {
+      "scenario": "widen",
+      "pass": true,
+      "ms": 28068,
+      "mode": "live-managed-agent",
+      "version": 3,
+      "totalMinor": 200000
+    },
+    {
+      "scenario": "undo",
+      "pass": true,
+      "ms": 37,
+      "mode": "live-managed-agent",
+      "version": 2,
+      "totalMinor": 100000,
+      "operation": "Restored the earlier live revision locally on the server. No provider call."
+    }
+  ]
+}

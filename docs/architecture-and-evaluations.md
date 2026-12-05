@@ -31,3 +31,11 @@ The service runs on one Cloud Run instance. Sessions and recording verification 
 The demo covers distinct order lines, exact unit prices and whole-unit quantities. Ambiguous shared receipt allocations stay held for review. Real ERP integrations, durable approvals, accounting reconciliation, identity, multi-tenant isolation and production billing controls are outside its scope.
 
 For a separate real video extraction check, run `node scripts/evaluate-recording.mjs --base <trusted-service-url>`. It uploads the packaged synthetic clip, verifies the live source and tests that its returned handle opens the preview. Optionally supply `--unrelated <path-to-synthetic-mp4>` to verify that another clip cannot open the invoice pilot. Each clip incurs a video-analysis request. The subsequent preview in this test is explicitly fixture mode to isolate recording verification from agent evaluation. Extraction can still misread pixels; matching the extracted facts cannot prove the truth of those facts in a real business system.
+
+## Hosted acceptance run, 5 December 2026
+
+Cloud Run revision `changedesk-00007-pdz` passed all [six hosted scenarios](evaluation-results/2026-12-05-managed-agent.json). The opening reused the saved provider analysis and proposal. Narrowing, clarification, explanation and widening each used live Gemini. Undo restored the earlier verified revision. The four model turns took about 21–28 seconds each in this run.
+
+The [fresh recording checks](evaluation-results/2026-12-05-video.jsonl) also passed. The synthetic invoice yielded four observations and a verified match. The unrelated synthetic clip yielded two observations and no invoice match. Each is one observed provider run. A previous deployment had a live provider request end without a decision, so keep the captioned walkthrough available if the service is slow or unavailable.
+
+In a separate [upload-to-revision check](evaluation-results/2026-12-05-upload-to-revision.json), a fresh upload produced a live initial recommendation. Asking to pilot only with Harbour Industrial kept INV-102 worth S$1,000 and deferred Straits. Both context and preview tools ran. This also tested a different supplier from the one in the film.
