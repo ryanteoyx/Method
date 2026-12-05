@@ -2974,3 +2974,10 @@ body.is-revised #review-stage .scope-line strong{background:#e4efd6}
 
 body[data-custom=true] #recording-panel .uw-rec-meta a,body[data-custom=true] #recording-panel [data-rec-reset]{display:none}
 body[data-custom=true] #capture-slot [data-rec-analyze]{background:#29342c;color:white}
+
+#capture-stage.capture-stage{max-width:760px;padding:36px 40px 22px;margin-top:34px}
+#capture-stage .capture-copy{text-align:left}.case-eyebrow,.case-meta{font:600 11px/1.5 system-ui;letter-spacing:.06em;color:#53665a}
+#capture-stage .capture-copy h1{margin-top:9px}#capture-stage .capture-copy p{margin:10px 0 24px;max-width:570px}
+.excel-case{padding:24px;background:#f1f5ef;border:1px solid #d6e1d4;border-radius:12px}.excel-case h2{font-size:26px;margin:9px 0 5px;letter-spacing:-.035em}.excel-case p{color:#48564b;line-height:1.45;margin:0 0 18px}.case-actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.case-actions a{color:#345442;font-size:13px;text-underline-offset:3px}.excel-case small{display:block;font-size:11px;color:#506156;margin-top:14px}
+.capture-new{margin-top:20px;border-top:1px solid #e0e4dd;padding-top:14px}.capture-new summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}.capture-new[open] summary{margin-bottom:16px}.capture-new .capture-limits{margin-bottom:0}
+@media(max-width:650px){#capture-stage.capture-stage{margin-top:12px;padding:24px 17px}.excel-case{padding:17px}.case-actions{gap:12px}}

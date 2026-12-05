@@ -1403,7 +1403,7 @@ async function evidenceChanged(next) {
   customEvidence=true; resumedUpload=false; sourcePicked=Boolean(next); reviewOpened=false;
   evidence=next; ineligibleRecording=true; interpretation=next?.interpretation||""; interpretationStatus="Inferred · please confirm";
   $("feedback").value=""; $("return-notice").hidden=true; announce("");
-  setStage(next?"method":"capture",true); draw();
+  setStage(next?"method":"capture",true); if(!next) document.querySelector(".capture-new").open=true; draw();
   if(next?.applicableToDemo===true && safe(next.recordingProof)) await initialize(savedMode,true);
 }
 let stage="capture", sourcePicked=false, reviewOpened=false, resumedUpload=false, resetting=false;

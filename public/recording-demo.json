@@ -3,39 +3,67 @@
     {
       "id": "obs-01",
       "timestamp_seconds": 0,
-      "action": "View INV-100 supplier invoice for 40 units on full-order hold",
+      "action": "View accounts payable invoice exception register for invoice INV-100",
       "origin": "recording"
     },
     {
       "id": "obs-02",
-      "timestamp_seconds": 4,
-      "action": "Open PO-100-1 receipt showing 100 ordered and 40 accepted units",
+      "timestamp_seconds": 5,
+      "action": "Check receiving and accepted delivery details for purchase order PO-100-1",
       "origin": "recording"
     },
     {
       "id": "obs-03",
-      "timestamp_seconds": 7,
-      "action": "Check SUP-STRAITS supplier record showing separate partial invoices arrangement",
+      "timestamp_seconds": 9,
+      "action": "Review supplier master and billing terms for Straits Components",
       "origin": "recording"
     },
     {
       "id": "obs-04",
-      "timestamp_seconds": 14,
-      "action": "Send INV-100 manual exception to review queue",
+      "timestamp_seconds": 13,
+      "action": "Inspect review log with operator decision awaiting review and no payment authorized",
       "origin": "recording"
     }
   ],
+  "invoiceFacts": [
+    {
+      "field": "invoice_id",
+      "value": "INV-100",
+      "timestamp_seconds": 0
+    },
+    {
+      "field": "supplier",
+      "value": "Straits Components",
+      "timestamp_seconds": 0
+    },
+    {
+      "field": "billed_quantity",
+      "value": "40",
+      "timestamp_seconds": 0
+    },
+    {
+      "field": "ordered_quantity",
+      "value": "100",
+      "timestamp_seconds": 5
+    },
+    {
+      "field": "accepted_quantity",
+      "value": "40",
+      "timestamp_seconds": 5
+    }
+  ],
   "applicableToDemo": true,
-  "interpretation": "The operator verified that INV-100's 40 billed units matched the 40 accepted units on PO-100-1 and confirmed the supplier's separate partial invoices arrangement before sending the full-order hold to manual review.",
-  "operationalInsight": "INV-100 was placed on full-order hold waiting for 100 units despite PO-100-1 having 40 accepted units and SUP-STRAITS being configured for separate partial invoices.",
-  "recommendedImprovement": "Automatically release or route partial invoices for review when accepted delivery matches billed quantity and the supplier record specifies separate partial invoices.",
+  "interpretation": "The operator is reviewing an invoice exception for invoice INV-100 against purchase order PO-100-1 from Straits Components, where billed and accepted quantities match at 40 units while ordered quantity is 100.",
+  "operationalInsight": "The invoice is for partial delivery where billed quantity of 40 matches accepted delivery quantity against an order of 100 units.",
+  "recommendedImprovement": "Implement automated matching of partial deliveries when billed quantities match accepted quantities to reduce manual review overhead.",
   "source": "saved-gemini-video",
   "label": "Saved Gemini video analysis",
-  "model": "gemini-4-hydrogen",
-  "analyzedAt": "2026-12-05T05:18:22.203Z",
-  "duration_seconds": 17,
-  "media_sha256": "fbc1f0aed28dae2a56daba580687d0e1353e3e86a70ef8a40930a01a7d5cc550",
+  "model": "gemini-3.5-flash-lite",
+  "analyzedAt": "2026-12-05T07:01:44.207Z",
+  "duration_seconds": 21,
+  "media_sha256": "2b048a57d577b6ee5ae82836b9ebc2ad4599dafb49518b890ff2b174820035e5",
   "recording_id": "INV-100",
   "video": "/recording-demo.mp4",
-  "capture": "Screen recording of a synthetic invoice review"
+  "capture": "Screen recording of Microsoft Excel using the synthetic INV-100 workbook",
+  "workbook": "/INV-100.xlsx"
 }

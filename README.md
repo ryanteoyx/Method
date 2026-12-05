@@ -6,9 +6,11 @@ An accounts-payable operator demonstrates an invoice exception, reviews a draft 
 
 **[Open the live Cloud Run app](https://changedesk-236241165518.asia-southeast1.run.app/)** · **[Watch the demo with captions](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)** · [Download the demo from GitHub](https://github.com/ryanteoyx/unwork/raw/refs/heads/main/public/method-walkthrough.mp4)
 
+[Excel workbooks, screen recording and judge guide](docs/demo/README.md)
+
 ## Try the review
 
-1. From **Capture**, record or upload a clip, or choose **Use sample**. In **Working method**, inspect a timestamp, review the interpretation against policy §4.2 and choose **Finish method review**.
+1. Choose **Review Excel walkthrough** to inspect a 21-second recording of an operator using Microsoft Excel. The four workbook tabs cover the invoice, goods receipt, supplier terms and manual review log. [Download the same synthetic workbook](public/INV-100.xlsx). To analyze a new video, expand **Record or upload your own workflow**. Workbook files are for inspection; the analysis input is a screen recording. In **Working method**, inspect a timestamp, review the interpretation against policy §4.2 and choose **Finish method review**.
 2. Read the initial impact preview. INV-101 and INV-102 qualify for review, with S$2,000 of invoice value in scope.
 3. Enter **Start with Straits Components only**. The revised pilot covers INV-101 (S$1,000). INV-102 is deferred by scope, while INV-103 still lacks an accepted receipt.
 4. Download the draft SOP and improvement plan. Inspect the prior version, undo, or reset.

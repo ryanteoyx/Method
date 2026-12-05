@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
   "mode": "saved-managed-agent",
-  "source": "Saved real Gemini Managed Agent run",
-  "observationHash": "b3c7f8183da57939d19a520db7a57bba9fd51687380a27d4bd4b227f5b50e116",
-  "mediaHash": "fbc1f0aed28dae2a56daba580687d0e1353e3e86a70ef8a40930a01a7d5cc550",
-  "sourceAnalysisModel": "gemini-4-hydrogen",
-  "generatedAt": "2026-12-05T05:19:00.572Z",
+  "source": "Saved real Gemini Managed Agent run on the Excel walkthrough",
+  "observationHash": "97306ed7326ed120f690b404a31a2997eadecb6c31aa17223395f4b87cc7c6c1",
+  "mediaHash": "2b048a57d577b6ee5ae82836b9ebc2ad4599dafb49518b890ff2b174820035e5",
+  "sourceAnalysisModel": "gemini-3.5-flash-lite",
+  "generatedAt": "2026-12-05T07:05:02.775Z",
   "agent": "antigravity-preview-09-2026",
-  "model": "gemini-4-hydrogen",
   "kind": "proposal",
-  "message": "Allow partial-delivery review for Preferred suppliers when billed quantities match accepted receipts, moving qualifying invoices from full-order hold into review.",
+  "message": "The pilot covers Preferred suppliers. 2 invoices qualify for review.",
   "scope": {
     "kind": "supplier_group",
     "values": [

@@ -17,7 +17,7 @@ function observations(data){
  return data.slice(0,20).map((o,i)=>({id:String(o.id||'obs-'+(i+1)).slice(0,64),timestamp_seconds:Math.max(0,Number(o.timestamp_seconds)||0),action:String(o.action??o.text??'').slice(0,600),origin:String(o.origin||'recording').slice(0,80)})).filter(o=>o.action);
 }
 const liveEnabled=()=>process.env.CHANGEDESK_MODE!=='fixture'&&Boolean(process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY);
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.ico':'image/x-icon','.md':'text/markdown','.vtt':'text/vtt; charset=utf-8'};
+const mime={'.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.ico':'image/x-icon','.md':'text/markdown','.vtt':'text/vtt; charset=utf-8'};
 const activeLimit=Number(process.env.LIVE_RUN_BUDGET||200);let liveRuns=0, videoRuns=0;
 function hash(data){return createHash('sha256').update(JSON.stringify(data)).digest('hex');}
 function savedInitial(s){

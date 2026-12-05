@@ -22,8 +22,8 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
       <video controls playsinline preload="metadata" poster="/recording-demo.jpg" aria-label="Invoice exception screen recording"></video>
     </div>
     <div class="uw-rec-meta">
-      <span data-rec-label>INV-100 · Historical example</span><span data-rec-time></span>
-      <a href="/recording-case.html" target="_blank" rel="noopener" aria-label="Open historical invoice example in a new tab">Open example
+      <span data-rec-label>INV-100 · Microsoft Excel</span><span data-rec-time></span>
+      <a href="/INV-100.xlsx" download data-example-workbook aria-label="Download the synthetic historical Excel workbook">Download workbook
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
       </a>
     </div>
@@ -88,12 +88,13 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     stopCapture();
     source = null;
     releaseURL();
+    $('[data-example-workbook]').hidden = false;
     video.poster = '/recording-demo.jpg';
     video.setAttribute('aria-label', 'Historical invoice exception screen recording');
     video.src = DEMO_VIDEO;
     video.load();
     actions.hidden = true;
-    label.textContent = 'INV-100 · Historical example';
+    label.textContent = 'INV-100 · Microsoft Excel';
     time.textContent = '';
     notice('');
     if (!demoData) {
@@ -116,6 +117,7 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     releaseURL();
     source = {file, mime};
     objectURL = URL.createObjectURL(file);
+    $('[data-example-workbook]').hidden = true;
     video.removeAttribute('poster');
     video.setAttribute('aria-label', 'Selected recording: ' + name);
     video.src = objectURL;

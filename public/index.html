@@ -36,12 +36,19 @@
       <p id="return-notice" class="session-note" role="status" hidden></p>
       <div class="workspace-grid">
         <section id="capture-stage" class="capture-stage" aria-labelledby="capture-title">
-          <div class="capture-copy"><div class="capture-symbol" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="3" y="8" width="21" height="19" rx="4"/><path d="m24 14 8-5v18l-8-5"/></svg></div>
-          <h1 id="capture-title" tabindex="-1">Record a workflow</h1>
-          <p>Show one task from start to finish. Method will turn your recording into steps you can check.</p></div>
+          <div class="capture-copy"><div class="case-eyebrow">Accounts payable &nbsp;/&nbsp; Workflow review</div>
+          <h1 id="capture-title" tabindex="-1">Invoice exceptions</h1>
+          <p>Review how a held invoice was handled, then test the same rule on the pending queue.</p></div>
+          <article class="excel-case" aria-label="Excel workflow example">
+            <div class="case-meta">EXCEL WORKBOOK &nbsp;·&nbsp; HISTORICAL EXAMPLE</div>
+            <h2>Why is INV-100 on hold?</h2>
+            <p>The supplier billed 40 units on a 100-unit order. Follow the receipt check in Excel.</p>
+            <div class="case-actions"><button id="use-example" class="primary">Review Excel walkthrough <span data-icon="arrow"></span></button><a href="/INV-100.xlsx" download>Download workbook</a></div>
+            <small>21-second screen recording · Synthetic data · Saved Gemini analysis</small>
+          </article>
+          <details class="capture-new"><summary>Record or upload your own workflow</summary>
           <div id="capture-slot"><div id="recording-panel"></div></div>
-          <p class="capture-limits">Up to 90 seconds · 12 MB · MP4, WebM or MOV</p>
-          <div class="sample-choice"><img src="/recording-demo.jpg" alt=""><div><strong>Invoice exception review</strong><span>Sample recording · 17 seconds</span></div><button id="use-example" class="small-btn">Use sample <span data-icon="arrow"></span></button></div>
+          <p class="capture-limits">Screen recording only · Up to 90 seconds · 12 MB · MP4, WebM or MOV</p></details>
           <button class="text-btn" id="continue-capture" hidden>Return to working method <span data-icon="arrow"></span></button>
         </section>
         <section id="method-stage" class="card evidence-card" hidden aria-labelledby="evidence-title">
