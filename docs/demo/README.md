@@ -35,3 +35,5 @@ The Excel recording and its saved, verified opening proposal are available witho
 ## Verify the workbook changes the result
 
 In a copy of the sample queue, change **Accepted** for INV-101 from 40 to 0, save as XLSX, and upload the copy. With the opening Preferred-supplier rule, only Harbour qualifies at S$1,000. A Straits-only pilot then has zero eligible invoices. The historical demonstration does not change. The template supports 1–100 rows and the sample supplier master. Use synthetic data only.
+
+[Slide-by-slide founder pitch guide](Scene-guide.md)
