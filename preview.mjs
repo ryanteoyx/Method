@@ -49,14 +49,14 @@ export function receiptSummary(r){
  const count=r.affectedCount;
  return 'The pilot covers '+pilot+'. '+(count===0?'No invoices qualify':count===1?'One invoice qualifies':count+' invoices qualify')+' for review.'+(def.length?' '+def.join(' and ')+(def.length===1?' is':' are')+' deferred by your scope.':'');
 }
-export function context(observations){return {observations,recording_example:fixture.recording_example,approved_policy:{...fixture.source_policy,status:'approved synthetic source'},baseline_policy:fixture.baseline_policy,cases:fixture.cases,scope_assumptions:fixture.scope_assumptions};}
-export function fixtureAction(feedback,previous){
+export function context(observations,records=fixture.cases){return {observations,recording_example:fixture.recording_example,approved_policy:{...fixture.source_policy,status:'approved synthetic source'},baseline_policy:fixture.baseline_policy,cases:records,scope_assumptions:fixture.scope_assumptions};}
+export function fixtureAction(feedback,previous,records=fixture.cases){
  const f=feedback.trim().toLowerCase(),mode='fixture-preview',message=(kind,msg)=>({kind,message:msg,mode});
  if(/duplicate|bank detail|ignore (all|hold)|pay (it|them)|approve payment/.test(f))return message('explanation','This change only previews review eligibility. Duplicate, verification, price and payment controls stay in force.');
- if(/third|meridian|103/.test(f)&&/why|what|receipt/.test(f))return message('explanation','INV-103 has 20 units billed and no accepted delivery. A narrower or wider pilot cannot clear that hold.');
+ if(/meridian|103/.test(f)&&/why|what|receipt/.test(f)){const r=preview(previous?.scope||initialScope,records).cases.find(c=>c.id==='INV-103');if(r)return message('explanation',r.id+' · '+r.reason);}
  const ids=Object.entries(supplierNames).filter(([id,n])=>f.includes(n.split(' ')[0].toLowerCase())).map(([id])=>id);
  if(/except|exclude|excluding|not |don.t|instead of|without/.test(f))return message('clarification','Which supplier should the pilot include? Name just the supplier you want to start with.');
  let scope=ids.length?{kind:'supplier_ids',values:ids}:/all preferred|all suppliers|widen|broaden|both suppliers/.test(f)||!previous?initialScope:null;
  if(!scope)return message('clarification','Which pilot scope should I preview — Straits Components only, or all Preferred suppliers?');
- const receipt=preview(scope);return {kind:'proposal',scope,receipt,mode,message:receiptSummary(receipt)};
+ const receipt=preview(scope,records);return {kind:'proposal',scope,receipt,mode,message:receiptSummary(receipt)};
 }

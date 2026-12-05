@@ -1,3 +1,5 @@
+import {importQueue} from './queue-import.mjs';
+import {receiptSummary} from './preview.mjs';
 import http from 'node:http';
 import {randomUUID,createHash} from 'node:crypto';
 import {createReadStream,existsSync,statSync,readFileSync} from 'node:fs';
@@ -26,9 +28,9 @@ function savedInitial(s){
   const v=JSON.parse(readFileSync(path.join(here,'data/saved-proposal.json')));
   const source=exampleObs();
   if(!source.length||hash(source)!==v.observationHash||hash(s.obs)!==hash(observations(source)))return null;
-  const receipt=preview(v.scope);
+  const receipt=preview(v.scope,s.records);
   if(!v.tools?.some(t=>t.name==='get_work_context'&&t.ok)||!v.tools.some(t=>t.name==='preview_improvement'&&t.ok)||!v.message)return null;
-  return {kind:'proposal',mode:'saved-managed-agent',message:v.message,scope:receipt.scope,receipt,tools:v.tools,generatedAt:v.generatedAt,revisionMode:liveEnabled()?'live-managed-agent':'fixture-preview'};
+  return {kind:'proposal',mode:'saved-managed-agent',message:receiptSummary(receipt),scope:receipt.scope,receipt,tools:v.tools,generatedAt:v.generatedAt,revisionMode:liveEnabled()?'live-managed-agent':'fixture-preview'};
  }catch{return null;}
 }
 function mark(s,stage,label){
@@ -36,7 +38,7 @@ function mark(s,stage,label){
  if(!s.activity.events.some(e=>e.stage===stage))s.activity.events.push({stage,label,at:new Date().toISOString()});
 }
 function agentContext(s,prev){
- const base=context(s.obs), corrections=s.corrections||[];
+ const base=context(s.obs,s.records), corrections=s.corrections||[];
  return {...base,recording_subject:s.sample?'historical demo':'uploaded recording',recording_example:s.sample?base.recording_example:null,operator_interpretation:s.interpretation||null,operator_corrections:corrections,
   draft_procedure:s.obs.map(o=>{const edit=corrections.find(c=>c.observation_id===o.id);return {observation_id:o.id,timestamp_seconds:o.timestamp_seconds,action:edit?.corrected_action||o.action,origin:edit?'operator correction':'recording'};}),
   current_recommendation:prev?{revision:prev.version,message:prev.message,scope:prev.scope,affectedCaseIds:prev.receipt.affectedCaseIds,totalMinor:prev.receipt.totalMinor,currency:prev.receipt.currency}:null,
@@ -45,12 +47,12 @@ function agentContext(s,prev){
 }
 async function action(s,feedback,prev){
  if(!prev){const cached=savedInitial(s);if(cached)return cached;}
- if(!liveEnabled()||s.fixture)return fixtureAction(feedback,prev);
+ if(!liveEnabled()||s.fixture)return fixtureAction(feedback,prev,s.records);
  if(liveRuns>=activeLimit)throw error(429,'This demo has reached its live request allowance. Use the labelled sample preview.');
  liveRuns++;
  const began=Date.now();let result='failed';
  try{
- const {runAgent}=await import('./agent.mjs');const answer=await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>agentContext(s,prev),onActivity:(stage,label)=>mark(s,stage,label),interactionId:s.interactionId||undefined});result=answer.kind;return answer;
+ const {runAgent}=await import('./agent.mjs');const answer=await runAgent({feedback,previous:prev||null,observations:s.obs,preview:scope=>preview(scope,s.records),getContext:()=>agentContext(s,prev),onActivity:(stage,label)=>mark(s,stage,label),interactionId:s.interactionId||undefined});result=answer.kind;return answer;
   }catch(e){
    result=String(e?.code||'failure').slice(0,60);
    if(e?.httpStatus===429)throw error(429,'Gemini reached its event quota. Keep this version, use the sample, or retry later.');
@@ -70,7 +72,7 @@ function publicEvidence(source,obs,sample){
 }
 function publicRevision(p){
  const {kind,sessionId,version,parent_version,scope,receipt,message,mode,revisionMode,generatedAt,user_feedback,status}=p;
- return {kind,sessionId,version,parent_version,scope,receipt,message,mode,revisionMode,generatedAt,user_feedback,status,tools:(p.tools||[]).slice(0,8).map(({name,ok})=>({name,ok}))};
+ return {queueSource:p.queueSource||null,kind,sessionId,version,parent_version,scope,receipt,message,mode,revisionMode,generatedAt,user_feedback,status,tools:(p.tools||[]).slice(0,8).map(({name,ok})=>({name,ok}))};
 }
 function resume(s){
  const {interpretation,corrections}=s.inflightStart||s;
@@ -84,7 +86,7 @@ async function propose(s,feedback){
  if(a.kind!=='proposal'){
  if(!previous)throw error(422,a.message||'The agent needs more context to recommend an improvement.');
  return outward(s,{kind:a.kind,message:a.message,mode:a.mode,tools:a.tools||[]});}
- const receipt=preview(a.scope);const p={kind:'proposal',sessionId:s.id,version:++s.sequence,parent_version:previous?.version||null,scope:receipt.scope,receipt,message:a.message,mode:a.mode,revisionMode:a.revisionMode||(s.fixture||!liveEnabled()?'fixture-preview':'live-managed-agent'),generatedAt:a.generatedAt||null,tools:a.tools||[],interactionId:a.interactionId||null,user_feedback:feedback,status:'preview'};
+ const receipt=preview(a.scope,s.records);const p={queueSource:s.queueSource||null,kind:'proposal',sessionId:s.id,version:++s.sequence,parent_version:previous?.version||null,scope:receipt.scope,receipt,message:a.message,mode:a.mode,revisionMode:a.revisionMode||(s.fixture||!liveEnabled()?'fixture-preview':'live-managed-agent'),generatedAt:a.generatedAt||null,tools:a.tools||[],interactionId:a.interactionId||null,user_feedback:feedback,status:'preview'};
  s.history.push(p);s.updated=Date.now();return p;
 }
 function session(id){let s=sessions.get(id);if(!s||Date.now()-s.updated>ttl)throw error(410,'This preview session expired. Reset to start again.');return s;}
@@ -100,8 +102,9 @@ async function handler(req,res){
  if(req.method==='POST'){
  if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host;}catch{}if(host!==req.headers.host&&host!==req.headers['x-forwarded-host'])throw error(403,'Cross-site request blocked.');}
  if(route==='/api/analyze-recording'){allow(req,6,'video');if(videoRuns>=Number(process.env.VIDEO_RUN_BUDGET||15))throw error(429,'This demo has reached its recording analysis allowance. The saved example remains available.');if(/^video\/(mp4|webm|quicktime)/.test(req.headers['content-type']||''))videoRuns++;const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
- if(!['/api/recommend','/api/revise','/api/undo','/api/resume'].includes(route))throw error(404,'Not found.');
+ if(!['/api/validate-queue','/api/recommend','/api/revise','/api/undo','/api/resume'].includes(route))throw error(404,'Not found.');
  allow(req,100,'proposals');const d=await body(req);if(!d||typeof d!=='object')throw error(400,'Expected an object.');
+ if(route==='/api/validate-queue')return json(res,200,importQueue(d.queue).source);
  if(route==='/api/resume')return json(res,200,resume(session(d.sessionId)));
  if(route==='/api/recommend'){
   const uploaded=d.evidenceSource==='upload', sample=exampleObs();
@@ -111,6 +114,7 @@ async function handler(req,res){
   else if(d.observations!==undefined&&JSON.stringify(observations(d.observations))!==JSON.stringify(observations(sample)))throw error(422,'The saved sample must use its original observations. Use a verified recording for a new procedure.');
   for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
   const s={id:randomUUID(),obs:observations(uploaded?evidence.observations:sample),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:!uploaded};
+  if(d.queue!==undefined){const q=importQueue(d.queue);s.records=q.records;s.queueSource=q.source;}
   s.publicEvidence=publicEvidence(uploaded?evidence:exampleEvidence(),s.obs,s.sample);
   const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
  const s=session(d.sessionId);

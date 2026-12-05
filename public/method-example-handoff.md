@@ -64,7 +64,7 @@ Status — Confirmed by you
 The operator verified that INV-100's 40 billed units matched the 40 accepted units on PO-100-1 and confirmed the supplier's separate partial invoices arrangement before sending the full-order hold to manual review.
 
 ## Approved supplier policy
-Straits Supply Demo, version 2, §4.2 (supplied synthetic policy).
+Synthetic supplier policy, version 2, §4.2 (supplied synthetic policy).
 
 Preferred suppliers may submit separate invoices for accepted partial deliveries. An invoice may enter review before the whole order arrives when its billed quantity is covered by accepted receipts that are still unallocated.
 

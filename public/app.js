@@ -143,7 +143,7 @@ function labelStatus(c) {
   if (c.status === "eligible") return "Included · ready for review";
   if (c.status === "deferred") return "Deferred by your scope";
   if (c.status === "completed") return "Completed";
-  if (c.id === "INV-103") return "Still waiting · no receipt";
+  if (c.status === "held" && c.reason === "No accepted delivery on record.") return "Still waiting · no receipt";
   return c.status === "unchanged" ? "Unchanged" : "Control retained";
 }
 function tagStatus(c) {
@@ -382,6 +382,7 @@ function implementationFor(r) {
   };
 }
 function draw() {
+  $("queue-origin").textContent=data?.queueSource ? data.queueSource.name+" · "+data.queueSource.count+" uploaded rows · Rule tested against this queue" : "Current invoice queue · synthetic data";
   drawEvidence();
   const receipt = data?.receipt,
     prior = history[history.length - 1],
@@ -455,9 +456,7 @@ function draw() {
   const cases = $("cases");
   empty(cases);
   if (receipt)
-    for (const c of receipt.cases.filter((c) =>
-      ["INV-101", "INV-102", "INV-103"].includes(c.id),
-    )) {
+    for (const c of receipt.cases.slice(0,3)) {
       cases.append(
         row(
           c,
@@ -655,10 +654,11 @@ function responseValid(a) {
     Number.isFinite(a.receipt.affectedCount) &&
     Number.isFinite(r.minutes) && typeof r.scopeLabel === "string" &&
     ["supplier_group","supplier_ids"].includes(r.scope?.kind) &&
-    r.cases.length > 0 && r.cases.every(c => c && typeof c.id === "string" && typeof c.supplier === "string" && typeof c.reason === "string" && (Number.isSafeInteger(c.amountMinor) || (c.amountMinor === null && c.status === "held")) && ["eligible","deferred","held","completed","unchanged"].includes(c.status))
+    r.cases.length > 0 && r.cases.every(c => c && typeof c.id === "string" && typeof c.supplier === "string" && typeof c.reason === "string" && (Number.isSafeInteger(c.amountMinor) || (c.amountMinor === null && ["held","completed"].includes(c.status))) && ["eligible","deferred","held","completed","unchanged"].includes(c.status))
   );
 }
 async function initialize(mode = null, keepNotes = false) {
+  if(!queueValid){announce("Choose a valid queue first.",true);return}
   const n = ++generation;
   revisionFailed = false;
   lastFailedFeedback = "";
@@ -685,6 +685,7 @@ async function initialize(mode = null, keepNotes = false) {
             }
           : {}),
         ...(mode ? { mode } : {}),
+        ...(importedQueue ? {queue:importedQueue} : {}),
       },
       signal,
     );
@@ -943,7 +944,7 @@ $("read-interpretation").onclick = () =>
   });
 $("source").onclick = () =>
   dlg("Partial delivery billing", "Supplied source · approved policy", (p) => {
-    piece(p, "p", "Straits Supply Demo · version 2 · §4.2", "minor");
+    piece(p, "p", "Synthetic supplier policy · version 2 · §4.2", "minor");
     piece(p, "p", approved);
     piece(
       p,
@@ -1082,9 +1083,7 @@ $("more-cases").onclick = () => {
       "p",
       "These additional synthetic cases test the boundaries of the proposal.",
     );
-    for (const c of data.receipt.cases.filter(
-      (c) => !["INV-101", "INV-102", "INV-103"].includes(c.id),
-    )) {
+    for (const c of data.receipt.cases.slice(3)) {
       pair(p, c.id + " · " + c.supplier, c.reason);
     }
   });
@@ -1114,7 +1113,7 @@ $("engine-status").onclick = () =>
         p,
         "p",
         data.mode === "saved-managed-agent"
-          ? "The opening recommendation is a saved result of a real Gemini Managed Agent run. " +
+          ? "The opening rule comes from a saved Managed Agent run on the original example. " + (data.queueSource ? "Method recalculated the rule against your uploaded rows. The original tool log describes the saved run. " : "") +
               (data.revisionMode === "live-managed-agent"
                 ? "Feedback runs live through the Managed Agent."
                 : "This session uses fixture logic for feedback.")
@@ -1186,7 +1185,7 @@ function sopMarkdown() {
     interpretation,
     "",
     "## Approved supplier policy",
-    "Straits Supply Demo, version 2, §4.2 (supplied synthetic policy).",
+    "Synthetic supplier policy, version 2, §4.2 (supplied synthetic policy).",
     "",
     approved,
     "",
@@ -1208,6 +1207,8 @@ function planMarkdown() {
     "Update the partial-delivery review rule.",
     "",
     "Proposal version " + data.version + " · " + modeLabel(data.mode),
+    "",
+    "Queue: "+(data.queueSource ? data.queueSource.name+" ("+data.queueSource.count+" uploaded rows)" : "Built-in synthetic queue"),
     "",
     "## Pilot scope",
     pilotName(r),
@@ -1363,7 +1364,8 @@ $("save").onclick = () => {
     download("Method-draft-SOP.md", sopMarkdown());
   else exportPlan();
 };
-async function reset() {
+async function reset(keepQueue=false) {
+  if(keepQueue!==true){queueGeneration++;importedQueue=null;queueValid=true;$("queue-file").value="";$("queue-status").textContent=queueDefault;$("clear-queue").hidden=true}
   generation++; activeAbort?.abort(); resetting=true;
   if ($("detail").open) $("detail").close();
   clearSession(); sourcePicked=false; reviewOpened=false; resumedUpload=false; customEvidence=false;
@@ -1421,7 +1423,7 @@ function syncJourney(){
   $("opportunity-copy").textContent=data?.receipt ? "Potential improvement found · "+data.receipt.affectedCount+" pending "+(data.receipt.affectedCount===1?"invoice qualifies":"invoices qualify")+" for review." : "";
   $("preview-handoff").firstChild.textContent=ineligibleRecording?"Review procedure ":"Review handoff ";
   $("unavailable-video").hidden=!resumedUpload;
-  $("use-example").disabled=!baseEvidence;
+  $("use-example").disabled=!booted || !baseEvidence || !queueValid;
   const active=$("detail").open && $("detail").classList.contains("handoff-dialog")?"handoff":stage;
   for(const n of ["capture","method","review","handoff"]){const btn=$("nav-"+n); if(n===active)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current")}
 }
@@ -1457,7 +1459,39 @@ async function openReview(){
   }
   await initialize(savedMode,true);
 }
-$("use-example").onclick=selectSample; $("to-review").onclick=openReview;
+let importedQueue=null,queueValid=true,queueGeneration=0;
+const queueDefault=$("queue-status").textContent;
+async function replaceQueue(file){
+ const tok=++queueGeneration;queueValid=false;importedQueue=null;
+ if(sourcePicked||customEvidence||data||pending)await reset(true);
+ if(tok!==queueGeneration)return;
+ $("clear-queue").hidden=!file;syncJourney();
+ if(!file){queueValid=true;$("queue-status").textContent=queueDefault;syncJourney();return}
+ $("queue-status").textContent="Reading invoice rows…";
+ try{const {readQueue}=await import("/queue-xlsx.js"), q=await readQueue(file);
+ const valid=await post("/api/validate-queue",{queue:q});if(tok!==queueGeneration)return;
+ importedQueue=q;queueValid=true;$("queue-status").textContent=valid.name+" · "+valid.count+" rows ready to test";}
+ catch(e){if(tok!==queueGeneration)return;$("queue-status").textContent="Queue could not be loaded. "+e.message}
+ syncJourney();
+}
+$("queue-file").onchange=e=>replaceQueue(e.target.files[0]);
+$("clear-queue").onclick=()=>{$("queue-file").value="";replaceQueue(null)};
+let walkToken=0;
+const walkthrough=$("walk-dialog"), walkVideo=$("walk-video");
+$("use-example").onclick=()=>{if(!queueValid||!booted)return;walkToken++;$("walk-status").textContent="Watch the receipt check, then open the saved Gemini observations.";$("walk-steps").disabled=false;walkthrough.showModal();walkVideo.currentTime=0;walkVideo.play().catch(()=>{});};
+$("walk-close").onclick=()=>walkthrough.close();
+walkthrough.addEventListener("close",()=>{walkVideo.pause();walkToken++});
+async function showWalkSteps(){
+ if(!walkthrough.open||$("walk-steps").disabled)return;
+ const token=walkToken;walkVideo.pause();$("walk-steps").disabled=true;
+ $("walk-status").textContent="Loading saved Gemini observations and matching recording timestamps…";
+ try{const [r]=await Promise.all([fetch("/recording-demo.json",{cache:"no-store"}),new Promise(r=>setTimeout(r,850))]);
+ if(!r.ok)throw Error("Saved observations are unavailable.");const result=await r.json();
+ if(!Array.isArray(result.observations)||!result.observations.length)throw Error("No saved observations were found.");
+ if(token!==walkToken||!walkthrough.open)return;baseEvidence=result;walkthrough.close();await selectSample();}
+ catch(e){if(token!==walkToken)return;$("walk-status").textContent=e.message;$("walk-steps").disabled=false}
+}
+$("walk-steps").onclick=showWalkSteps;walkVideo.onended=showWalkSteps; $("to-review").onclick=openReview;
 $("continue-capture").onclick=()=>setStage("method"); $("nav-handoff").onclick=()=>$("preview-handoff").click();
 for(const id of ["capture","method","review"])$("nav-"+id).onclick=()=>setStage(id);
 window.addEventListener("popstate",e=>{if($("detail").open)$("detail").close();setStage(e.state?.methodStage||"capture",false)});
@@ -1476,6 +1510,7 @@ async function restoreSession(id,marker){
   savedMode=data.mode==="fixture-preview"||data.revisionMode==="fixture-preview"?"fixture-preview":null;
   draw();setStage(marker?.methodStage||"review",false,false);
   if(a.busy){returned("A previous request is still finishing. Refresh to load its result.");pending=true;updateControls()}
+  else if(data.queueSource){$("queue-status").textContent="Restored queue: "+data.queueSource.name+" · "+data.queueSource.count+" rows. Re-select a workbook to replace it.";$("clear-queue").hidden=false;returned("Restored your invoice review and its uploaded queue.");}
   else returned(customEvidence?"Restored your verified review. Uploaded video playback requires selecting the original file again.":"Restored your invoice review.");
 }
 async function start() {

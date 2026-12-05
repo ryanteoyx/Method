@@ -1,4 +1,4 @@
-# Straits Supply Demo — supplier billing SOP
+# Supplier billing SOP · synthetic scenario
 
 Synthetic company policy, supplied as context. It is separate from the procedure Gemini drafts from the recording.
 

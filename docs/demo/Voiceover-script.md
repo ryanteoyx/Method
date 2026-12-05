@@ -1,129 +1,132 @@
-# Method | Voiceover script
+# method. — Final founder-pitch voiceover
 
-Record one slide at a time. Read only the quoted lines. Each timestamp is measured from the beginning of the silent 2:50 edit. A beat is about half a second. The shorter lines leave room to breathe and let the result register. The eight editor clips include longer, uncut processing waits.
+Target: 2:50. Read spoken lines only, not timestamps or delivery notes.
 
-## 1 · The problem · 0:00–0:20 · 20 seconds
+## 1. Problem (0:00–0:20)
 
-**0:00–0:07** · Look at the operator. Take a beat after “why.”
+- **0:00–0:07** Business operators know the rules, exceptions and context behind their work.
+- **0:07–0:14** Yet they still depend on technical teams to turn that knowledge into automation.
+- **0:14–0:20** AI has made building easier. What about deciding what to build?
 
-> I work in accounts payable. When an invoice gets stuck, I usually know why.
+Delivery: confident; pause before the question.
 
-**0:07–0:14** · Follow the handoff to the technical team.
+## 2. Introducing Method (0:20–0:30)
 
-> To change the software, I explain the rule, write it down, then check it again.
+- **0:20–0:25** Introducing Method. The next layer of abstraction.
+- **0:25–0:30** Show your work. Discover improvements. Shape the outcome.
 
-**0:14–0:20** · Slow down for the question. Leave one second at the end.
+Delivery: pause after Method.
 
-> What if I could just show someone how I do it?
+## 3. Invoice exception (0:30–0:42)
 
-## 2 · Method · 0:20–0:30 · 10 seconds
+- **0:30–0:36** Take this invoice. A hundred units were ordered, but only forty arrived.
+- **0:36–0:42** The system holds it. The operator knows it can proceed to review.
 
-**0:20–0:25** · Say the product name once, then take a beat.
+## 4. Understand the work (0:42–1:02)
 
-> That’s Method. I show it how I handle one case.
+- **0:42–0:50** Instead of writing technical requirements, I simply show Method how I handle this exception.
+- **0:50–0:56** Gemini reconstructs my steps, linking them to the original recording.
+- **0:56–1:02** The supplier policy helps establish the business logic behind my decision.
 
-**0:25–0:30** · Lead straight into the invoice.
+Delivery: emphasise instead of writing technical requirements.
 
-> Gemini finds an improvement. I decide where to try it.
+## 5. Discover the opportunity (1:02–1:32)
 
-## 3 · The invoice hold · 0:30–0:42 · 12 seconds
+- **1:02–1:07** But here's where Method goes beyond documentation.
+- **1:07–1:13** It discovers two other eligible invoices, worth two thousand Singapore dollars.
+- **1:13–1:18** Meridian stays on hold. There's no accepted receipt.
+- **1:18–1:26** The Managed Agent investigates our policy and tests the proposed rule against the invoice queue.
+- **1:26–1:32** I showed it one task. It discovered what I could automate.
 
-**0:30–0:36** · Let the numbers land separately.
+Delivery: slow down on the final sentence.
 
-> Here’s our example. We ordered a hundred units. Forty arrived.
+## 6. Shape the automation (1:32–2:08)
 
-**0:36–0:42** · Follow the receipt and manual review action.
+- **1:32–1:39** But I know something the agent doesn't. Harbour is renegotiating its agreement.
+- **1:39–1:44** I want to start with Straits and retain our existing controls.
+- **1:44–1:52** I simply tell Method. The agent revises the proposal and recalculates its impact.
+- **1:52–1:58** Now one invoice qualifies, worth one thousand Singapore dollars.
+- **1:58–2:04** Harbour is deferred. Meridian remains on hold. Our safeguards remain unchanged.
+- **2:04–2:08** No code. Just business expertise.
 
-> Forty were billed. I check the receipt and send the invoice for review.
+Delivery: pause as the figures change.
 
-## 4 · Understand the work · 0:42–1:02 · 20 seconds
+## 7. Implementation handoff (2:08–2:23)
 
-**0:42–0:50** · The operator selects the clip and starts analysis.
+- **2:08–2:15** One recording and one piece of feedback have become a structured improvement plan.
+- **2:15–2:23** The business rule, scope, safeguards and first implementation test are ready for handoff.
 
-> I give Method a recording of that exception. Gemini picks out the steps I took.
+## 8. Under the hood (2:23–2:43)
 
-**0:50–0:56** · The timestamped observations appear. Take a beat after “clip.”
+- **2:23–2:30** Gemini understands the recording. The Managed Agent investigates the business context.
+- **2:30–2:37** Deterministic tools check invoice eligibility and calculate the potential impact.
+- **2:37–2:43** When I add business context, the agent revises its proposal and runs those tools again.
 
-> Each step takes me back to the right moment in the clip.
+Delivery: precise and confident.
 
-**0:56–1:02** · Distinguish the observed action from the policy.
+## 9. Closing (2:43–2:50)
 
-> I can check what happened. The supplier policy tells me why it’s allowed.
+- **2:43–2:48** Business expertise should be enough to shape business automation.
+- **2:48–2:50** That's Method.
 
-## 5 · Discover the opportunity · 1:02–1:32 · 30 seconds
+Delivery: deliberate; hold on the brand.
 
-**1:02–1:07** · The opportunity appears before the operator requests an automation.
+---
 
-> I haven’t asked what to automate. Method has already spotted something.
+## Clean teleprompter script
 
-**1:07–1:13** · Let both supplier rows appear.
+Business operators know the rules, exceptions and context behind their work.
 
-> Two other invoices qualify for review. Together, they’re worth two thousand Singapore dollars.
+Yet they still depend on technical teams to turn that knowledge into automation.
 
-**1:13–1:18** · Hold on Meridian’s missing receipt.
+AI has made building easier. What about deciding what to build?
 
-> Meridian stays on hold. We have no accepted receipt.
+Introducing Method. The next layer of abstraction.
 
-**1:18–1:26** · The evidence and the agent’s tool record open.
+Show your work. Discover improvements. Shape the outcome.
 
-> I can see why. The agent checked our policy and tested the rule against the queue.
+Take this invoice. A hundred units were ordered, but only forty arrived.
 
-**1:26–1:32** · Back on the broad pilot. Give the viewer a beat to read it.
+The system holds it. The operator knows it can proceed to review.
 
-> Straits and Harbour both qualify. For my first pilot, that’s too broad.
+Instead of writing technical requirements, I simply show Method how I handle this exception.
 
-## 6 · Shape the pilot · 1:32–2:08 · 36 seconds
+Gemini reconstructs my steps, linking them to the original recording.
 
-**1:32–1:39** · The operator types the business context. Pause after “agreement.”
+The supplier policy helps establish the business logic behind my decision.
 
-> Here’s what the agent couldn’t know. Harbour is renegotiating its agreement.
+But here's where Method goes beyond documentation.
 
-**1:39–1:44** · Keep the entered instruction visible.
+It discovers two other eligible invoices, worth two thousand Singapore dollars.
 
-> I want to start with Straits and keep our existing controls.
+Meridian stays on hold. There's no accepted receipt.
 
-**1:44–1:52** · The operator sends the feedback. Leave a beat before the figures change.
+The Managed Agent investigates our policy and tests the proposed rule against the invoice queue.
 
-> I tell Method that in my own words. It checks the narrower pilot against the same invoices.
+I showed it one task. It discovered what I could automate.
 
-**1:52–1:58** · Emphasize “one.” Let the changed value sit on screen.
+But I know something the agent doesn't. Harbour is renegotiating its agreement.
 
-> Now just one invoice qualifies. One thousand Singapore dollars can enter review.
+I want to start with Straits and retain our existing controls.
 
-**1:58–2:04** · Harbour’s deferred row opens, followed by the safeguards.
+I simply tell Method. The agent revises the proposal and recalculates its impact.
 
-> Harbour is deferred because I changed the scope. Meridian still needs a receipt.
+Now one invoice qualifies, worth one thousand Singapore dollars.
 
-**2:04–2:08** · Leave the last beat quiet.
+Harbour is deferred. Meridian remains on hold. Our safeguards remain unchanged.
 
-> Same safeguards. Smaller pilot.
+No code. Just business expertise.
 
-## 7 · Hand over the plan · 2:08–2:23 · 15 seconds
+One recording and one piece of feedback have become a structured improvement plan.
 
-**2:08–2:15** · Open the revised handoff.
+The business rule, scope, safeguards and first implementation test are ready for handoff.
 
-> Now I have a Straits-only plan. It names the invoice and the checks that still apply.
+Gemini understands the recording. The Managed Agent investigates the business context.
 
-**2:15–2:23** · Show the implementation step, then the download.
+Deterministic tools check invoice eligibility and calculate the potential impact.
 
-> I can hand this to the team with a clear first test. No invoice has been paid.
+When I add business context, the agent revises its proposal and runs those tools again.
 
-## 8 · How it works · 2:23–2:43 · 20 seconds
+Business expertise should be enough to shape business automation.
 
-**2:23–2:30** · Follow the recording into Gemini, then the agent.
-
-> Gemini reads the recording. The Managed Agent checks the supplier policy and the invoice queue.
-
-**2:30–2:37** · Pause briefly on the preview tool.
-
-> A separate tool calculates which invoices qualify and adds up their value.
-
-**2:37–2:43** · Follow the revised scope through the same check.
-
-> When I change the scope, the agent runs that check again.
-
-## 9 · Close · 2:43–2:50 · 7 seconds
-
-**2:43–2:50** · Pause after “pilot.” Finish with the name, then hold the frame.
-
-> I showed the work. My judgment shaped the pilot. That’s Method.
+That's Method.

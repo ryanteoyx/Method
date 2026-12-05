@@ -43,7 +43,8 @@
             <div class="case-meta">EXCEL WORKBOOK &nbsp;·&nbsp; HISTORICAL EXAMPLE</div>
             <h2>Why is INV-100 on hold?</h2>
             <p>The supplier billed 40 units on a 100-unit order. Follow the receipt check in Excel.</p>
-            <div class="case-actions"><button id="use-example" class="primary">Review Excel walkthrough <span data-icon="arrow"></span></button><a href="/INV-100.xlsx" download>Download workbook</a></div>
+            <div class="queue-picker"><label for="queue-file">Pending invoice queue</label><div><input id="queue-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><a href="/Invoice-queue.xlsx" download>Download sample queue</a></div><p id="queue-status" role="status">Using the built-in queue. To test your own version, upload the edited sample. Use synthetic data only. Queue rows can be shared with the agent.</p><button id="clear-queue" type="button" hidden>Use built-in queue</button></div>
+            <div class="case-actions"><button id="use-example" class="primary">Review Excel walkthrough <span data-icon="arrow"></span></button><a href="/INV-100.xlsx" download>Historical workbook</a></div>
             <small>21-second screen recording · Synthetic data · Saved Gemini analysis</small>
           </article>
           <details class="capture-new"><summary>Record or upload your own workflow</summary>
@@ -125,7 +126,7 @@
                   <h2>Potential impact</h2>
                   <span class="tag neutral">Preview only</span>
                 </div>
-                <p class="card-description">
+                <p class="card-description" id="queue-origin">
                   Current invoice queue · synthetic data
                 </p>
               </div>
@@ -268,6 +269,7 @@
         </section>
       </div>
     </main>
+    <dialog id="walk-dialog" aria-labelledby="walk-title"><div class="walk-inner"><div class="walk-top"><h2 id="walk-title">Invoice exception walkthrough</h2><button id="walk-close" aria-label="Close walkthrough">Close</button></div><p>Historical INV-100 · Microsoft Excel · Synthetic data</p><video id="walk-video" controls playsinline preload="metadata" src="/recording-demo.mp4"></video><p id="walk-status" role="status">Watch the receipt check, then open the saved Gemini observations.</p><button id="walk-steps" class="primary">Show recorded steps</button></div></dialog>
     <dialog id="detail" aria-labelledby="dialog-title">
       <div class="dialog-head">
         <div>
