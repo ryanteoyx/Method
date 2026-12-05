@@ -2,7 +2,7 @@
 
 Method helps finance operators turn the judgment they use at work into an automation proposal their technical team can test. An operator shows how they handle one exception. Method finds other cases where the same rule could apply, then lets the operator change the rule and see who would be affected.
 
-[Watch the 2:50 founder demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html) · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
+[Watch the 2:50 founder demo](https://ryanteoyx.github.io/Method/) · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
 
 ## Try the invoice review
 

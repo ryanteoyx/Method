@@ -2,7 +2,7 @@
 
 Method helps finance operators turn the judgment they use at work into an automation proposal their technical team can test. An operator shows how they handle one exception. Method finds other cases where the same rule could apply, then lets the operator change the rule and see who would be affected.
 
-[Watch the narrated demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html) or follow the steps below in the live app. No sign-in is required.
+[Watch the narrated demo](https://ryanteoyx.github.io/Method/) or follow the steps below in the live app. No sign-in is required.
 
 1. **Show one decision.** [Open Method](https://changedesk-236241165518.asia-southeast1.run.app/) and choose **Review Excel walkthrough**. In the recording, 100 units were ordered and 40 arrived. The operator checks whether the 40 billed units can enter human review. Choose **Show recorded steps**, then **Finish method review**.
 2. **See what else qualifies.** Method checks a separate pending queue. Straits and Harbour qualify, covering two invoices worth S$2,000. Meridian stays on hold because it has no accepted receipt.
@@ -26,7 +26,7 @@ The Excel recording demonstrates the original decision. The queue workbook suppl
 
 ## Presentation materials
 
-- [Watch the 2:50 captioned Excel demo](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)
+- [Watch the 2:50 captioned Excel demo](https://ryanteoyx.github.io/Method/)
 - [Editable PowerPoint with five embedded product recordings](Method-Excel-deck.pptx)
 - [Timed narration script](Voiceover-script.md) and [printable cue cards](Voiceover-cues.pdf)
 

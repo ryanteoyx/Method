@@ -1,0 +1,10 @@
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const out=process.argv[2];if(!out)throw Error('Specify an output directory.');
+mkdirSync(out,{recursive:true});
+const assets=['walkthrough-cover.jpg','method-walkthrough.mp4','walkthrough.vtt','INV-100.xlsx','Invoice-queue.xlsx','method-example-handoff.md'];
+for(const name of assets)copyFileSync(new URL('../public/'+name,import.meta.url),join(out,name));
+let page=readFileSync(new URL('../public/watch.html',import.meta.url),'utf8').replace('href="/"','href="https://changedesk-236241165518.asia-southeast1.run.app/"');
+for(const name of assets)page=page.replaceAll('="/'+name+'"','="./'+name+'"');
+for(const name of ['index.html','watch.html'])writeFileSync(join(out,name),page);
+writeFileSync(join(out,'.nojekyll'),'');
