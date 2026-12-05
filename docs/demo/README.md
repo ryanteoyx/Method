@@ -4,6 +4,17 @@ Method helps finance operators turn the judgment they use at work into an automa
 
 [Watch the narrated demo](https://ryanteoyx.github.io/Method/) or follow the steps below in the live app. No sign-in is required.
 
+## Where to look in the demo
+
+| What the judges assess | Evidence |
+|---|---|
+| Use of Gemini and Google services | **0:42–1:02** shows Gemini linking actions to the Excel recording. The [Cloud Run workspace](https://changedesk-236241165518.asia-southeast1.run.app/) hosts the app. |
+| Technical merit | **2:23–2:43** explains the division of work. The Managed Agent reads context and requests a preview. Code checks the same queue and totals invoice value. The [tool checks](../../test/agent-integrity.test.mjs) and [workbook tests](../../test/queue-upload.test.mjs) show what gets verified. |
+| Execution | **2:08–2:23** shows the operator reviewing the revised implementation plan. Repeat the complete flow below and download the handoff. |
+| Wow factor | **1:02–2:08** shows one demonstrated exception leading to two more eligible invoices. A fact only the operator knows narrows the pilot from S$2,000 to S$1,000 while the receipt and approval controls stay in place. |
+
+## Try the live workflow
+
 1. **Show one decision.** [Open Method](https://changedesk-236241165518.asia-southeast1.run.app/) and choose **Review Excel walkthrough**. In the recording, 100 units were ordered and 40 arrived. The operator checks whether the 40 billed units can enter human review. Choose **Show recorded steps**, then **Finish method review**.
 2. **See what else qualifies.** Method checks a separate pending queue. Straits and Harbour qualify, covering two invoices worth S$2,000. Meridian stays on hold because it has no accepted receipt.
 3. **Add what the agent couldn’t know.** Enter “Harbour is renegotiating its agreement. Start with Straits Components only and keep the existing controls.” The revised proposal covers one invoice worth S$1,000. Harbour is deferred and Meridian stays on hold.
