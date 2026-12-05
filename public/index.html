@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/recording.css" />
   </head>
-  <body>
+  <body data-stage="capture" data-custom="false">
     <a class="skip" href="#workspace">Skip to workspace</a>
     <header class="mast">
       <div class="mast-inner">
@@ -19,65 +19,37 @@
           <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span
           >method.
         </div>
-        <span class="mast-divider"></span
-        ><span class="product">Better ways to work.</span>
-        <div class="mast-right">
-          <span class="header-location"
-            >Finance workspace <i>/</i> Invoice exception review</span
-          >
-          <span class="environment"><i></i> Synthetic workspace</span
-          ><button class="icon-text" id="reset" title="Reset workspace">
+        <span class="mast-divider"></span><span class="product">Accounts payable</span>
+        <div class="mast-right"><span class="environment">Synthetic workspace</span><button class="icon-text" id="reset" title="Reset workspace">
             <span data-icon="reset"></span><span>Reset</span>
           </button>
         </div>
       </div>
     </header>
     <main id="workspace" class="wrap">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow">
-            <span class="blue-rule"></span> Method workspace
-            <span class="crumb">/</span> Accounts payable
-          </div>
-          <h1>Show how you work. <span>Shape what happens next.</span></h1>
-          <p>Better operations, shaped by the people who run them.</p>
-          <div class="demo-entry"><a href="/watch.html"><span data-icon="film"></span> Watch the 2-minute demo</a><span aria-hidden="true" id="demo-divider">·</span><a href="#feedback-title" id="try-example">Try the scope change <span data-icon="arrow"></span></a></div>
-        </div>
-        <div class="handoff-actions">
-          <button
-            id="preview-handoff"
-            class="text-btn"
-            aria-label="Preview handoff"
-            title="Preview handoff"
-            disabled
-          >
-            <span data-icon="file"></span><span>Preview handoff</span></button
-          ><button class="primary" id="save" disabled>
-            <span data-icon="download"></span
-            ><span id="export-title">Save improvement plan</span
-            ><span id="export-version" hidden></span>
-          </button>
-        </div>
-      </div>
-      <nav class="mobile-jumps" aria-label="Workspace sections">
-        <a href="#evidence-title">Observe &amp; understand</a
-        ><a href="#proposal">Recommend &amp; refine</a>
+      <nav id="journey" aria-label="Workflow steps">
+        <button id="nav-capture" data-step="capture" aria-current="step"><b>01</b> Capture</button><i></i>
+        <button id="nav-method" data-step="method" disabled><b>02</b> Working method</button><i></i>
+        <button id="nav-review" data-step="review" disabled><b>03</b> Review</button><i></i>
+        <button id="nav-handoff" disabled><b>04</b> Handoff</button>
       </nav>
+      <p id="return-notice" class="session-note" role="status" hidden></p>
       <div class="workspace-grid">
-        <aside class="card evidence-card" aria-labelledby="evidence-title">
-          <div class="card-heading">
-            <div class="heading-icon" data-icon="film"></div>
-            <div>
-              <span class="kicker"
-                >01 Observe &nbsp; / &nbsp; 02 Understand</span
-              >
-              <h2 id="evidence-title">What we understood</h2>
-            </div>
-          </div>
-          <div id="recording-panel"></div>
+        <section id="capture-stage" class="capture-stage" aria-labelledby="capture-title">
+          <div class="capture-copy"><div class="capture-symbol" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="3" y="8" width="21" height="19" rx="4"/><path d="m24 14 8-5v18l-8-5"/></svg></div>
+          <h1 id="capture-title" tabindex="-1">Record a workflow</h1>
+          <p>Show one task from start to finish. Method will turn your recording into steps you can check.</p></div>
+          <div id="capture-slot"><div id="recording-panel"></div></div>
+          <p class="capture-limits">Up to 90 seconds · 12 MB · MP4, WebM or MOV</p>
+          <div class="sample-choice"><img src="/recording-demo.jpg" alt=""><div><strong>Invoice exception review</strong><span>Sample recording · 17 seconds</span></div><button id="use-example" class="small-btn">Use sample <span data-icon="arrow"></span></button></div>
+          <button class="text-btn" id="continue-capture" hidden>Return to working method <span data-icon="arrow"></span></button>
+        </section>
+        <section id="method-stage" class="card evidence-card" hidden aria-labelledby="evidence-title">
+          <div class="stage-top"><div><div class="stage-caption">Recording evidence</div><h1 id="evidence-title" tabindex="-1">Your working method</h1></div><button id="to-review" class="primary">Finish method review <span data-icon="arrow"></span></button></div>
+          <div class="observe-layout"><div id="method-media"><div id="method-slot"></div><p id="unavailable-video" hidden>This uploaded video was kept in the previous page. Its verified steps are available below.</p></div>
           <div class="evidence-lower">
             <div class="section-heading">
-              <h3>Your working method</h3>
+              <h2>Recorded steps</h2>
               <button id="view-sop" class="text-btn">
                 Read SOP <span data-icon="arrow"></span>
               </button>
@@ -110,8 +82,8 @@
               ><span data-icon="chevron"></span>
             </button>
           </div>
-        </aside>
-        <section class="review-column" aria-label="Proposal and feedback">
+          </div><div id="opportunity-note" hidden><span data-icon="scope"></span><span id="opportunity-copy"></span></div></section>
+        <section id="review-stage" class="review-column" hidden aria-label="Review recommendation">
           <article
             class="proposal"
             id="proposal"
@@ -121,14 +93,13 @@
             <div class="proposal-front">
               <div class="proposal-top">
                 <span class="proposal-kicker"
-                  ><span data-icon="spark"></span>03 Recommend &nbsp; / &nbsp;
-                  What could work better</span
+                  >Recommended change</span
                 ><span id="version" class="version">Draft</span>
               </div>
-              <h2 id="proposal-title">
+              <h1 id="proposal-title" tabindex="-1">
                 Update the partial-delivery<br class="wide-only" />
                 review rule.
-              </h2>
+              </h1>
               <p id="proposal-summary">
                 Checking the pending queue against the approved supplier policy…
               </p>
@@ -136,29 +107,6 @@
                 <h3>Suggested improvement</h3>
                 <p id="clip-improvement-text"></p>
                 <small>Unapproved Gemini suggestion · no invoice impact calculated</small>
-              </div>
-              <div class="rule-compare" id="rule-compare">
-                <div>
-                  <span>Current behaviour</span
-                  ><strong>Wait for the full purchase order.</strong>
-                </div>
-                <i data-icon="arrow"></i>
-                <div>
-                  <span>Proposed behaviour</span
-                  ><strong id="proposed-behaviour"
-                    >Send covered partial invoices to review.</strong
-                  >
-                </div>
-              </div>
-              <div class="source-row" id="source-row">
-                <button id="why" class="text-btn">
-                  Why this improvement <span data-icon="arrow"></span></button
-                ><button id="cite-recording" class="source-chip">
-                  <span data-icon="film"></span
-                  ><span id="cite-recording-label">Recording</span></button
-                ><button id="cite-policy" class="source-chip">
-                  <span data-icon="book"></span>Policy §4.2
-                </button>
               </div>
             </div>
           </article>
@@ -212,36 +160,12 @@
               ><span><span class="tiny-dot"></span> No records changed</span>
             </div>
           </article>
-          <article
-            class="implementation"
-            id="implementation"
-            aria-label="Implementation plan"
-          >
-            <div class="impl-icon" data-icon="file"></div>
-            <div class="implementation-copy">
-              <strong>Implementation plan</strong
-              ><span id="implementation-title">Prepare the pilot handoff.</span>
-              <p id="implementation-step">
-                Review the recommendation before implementation.
-              </p>
-            </div>
-            <button id="open-plan" class="text-btn">
-              Review handoff <span data-icon="arrow"></span>
-            </button>
-          </article>
           <section class="composer card" aria-labelledby="feedback-title">
             <div class="compose-top">
               <div class="section-heading">
                 <span class="flair" data-icon="tune"></span>
-                <h2 id="feedback-title">Shape the recommendation</h2>
+                <h2 id="feedback-title">Refine this recommendation</h2>
               </div>
-              <button
-                class="engine"
-                id="engine-status"
-                title="View how this proposal was generated"
-              >
-                Checking mode
-              </button>
             </div>
             <div
               id="feedback-notice"
@@ -284,12 +208,58 @@
               </button>
             </div>
           </section>
+          <div class="review-bottom"><details id="reason-details"><summary>Reasoning and evidence</summary>              <div class="rule-compare" id="rule-compare">
+                <div>
+                  <span>Current behaviour</span
+                  ><strong>Wait for the full purchase order.</strong>
+                </div>
+                <i data-icon="arrow"></i>
+                <div>
+                  <span>Proposed behaviour</span
+                  ><strong id="proposed-behaviour"
+                    >Send covered partial invoices to review.</strong
+                  >
+                </div>
+              </div>
+              <div class="source-row" id="source-row">
+                <button id="why" class="text-btn">
+                  Why this improvement <span data-icon="arrow"></span></button
+                ><button id="cite-recording" class="source-chip">
+                  <span data-icon="film"></span
+                  ><span id="cite-recording-label">Recording</span></button
+                ><button id="cite-policy" class="source-chip">
+                  <span data-icon="book"></span>Policy §4.2
+                </button>
+              </div>
+              <button
+                class="engine"
+                id="engine-status"
+                title="View how this proposal was generated"
+              >
+                Checking mode
+              </button>
+          <article
+            class="implementation"
+            id="implementation"
+            aria-label="Implementation plan"
+          >
+            <div class="impl-icon" data-icon="file"></div>
+            <div class="implementation-copy">
+              <strong>Implementation plan</strong
+              ><span id="implementation-title">Prepare the pilot handoff.</span>
+              <p id="implementation-step">
+                Review the recommendation before implementation.
+              </p>
+            </div>
+            <button id="open-plan" class="text-btn">
+              Review handoff <span data-icon="arrow"></span>
+            </button>
+          </article>
+</details>
+          <button id="preview-handoff" class="primary" disabled>Review handoff <span data-icon="arrow"></span></button></div>
+          <button id="save" hidden disabled><span id="export-title">Save improvement plan</span><span id="export-version"></span></button>
         </section>
       </div>
-      <footer class="page-foot">
-        <span>method. <span class="crumb">/</span> Better ways to work.</span
-        ><span>Synthetic workspace · No payments or workflow changes</span>
-      </footer>
     </main>
     <dialog id="detail" aria-labelledby="dialog-title">
       <div class="dialog-head">

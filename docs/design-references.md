@@ -15,3 +15,7 @@ Method helps the operator turn a demonstrated exception into a reviewed improvem
 The main change is Harbour Industrial moving out of the pilot. A small scope change reduces the preview from two invoices to one, and the invoice value from S$2,000 to S$1,000. A separate missing-receipt hold stays visible in both versions. The approved policy never changes. The same revised data drives the case rows, metrics and exported handoff.
 
 Method's original wordmark, colours and interface follow the supplied Method brief. No Mobbin screenshot or third-party product artwork is embedded in the app.
+
+## The operator journey
+
+Capture opens with recording and upload actions plus a secondary sample. Working method puts the recording beside timestamped observations. Completing that review opens one proposed improvement with its affected invoices and a feedback field. The revised plan opens on demand. Revision history, policy details and supporting evidence are available when needed. The presentation and film stay outside the operator workflow.

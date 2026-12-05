@@ -8,7 +8,7 @@ An accounts-payable operator demonstrates an invoice exception, reviews a draft 
 
 ## Try the review
 
-1. Play the recording, inspect a timestamp, and compare the interpretation with approved supplier policy §4.2.
+1. From **Capture**, record or upload a clip, or choose **Use sample**. In **Working method**, inspect a timestamp, review the interpretation against policy §4.2 and choose **Finish method review**.
 2. Read the initial impact preview. INV-101 and INV-102 qualify for review, with S$2,000 of invoice value in scope.
 3. Enter **Start with Straits Components only**. The revised pilot covers INV-101 (S$1,000). INV-102 is deferred by scope, while INV-103 still lacks an accepted receipt.
 4. Download the draft SOP and improvement plan. Inspect the prior version, undo, or reset.

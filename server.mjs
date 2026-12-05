@@ -10,7 +10,8 @@ const sessions=new Map(); const ttl=2*60*60*1000;
 const error=(code,msg)=>Object.assign(new Error(msg),{http:code});
 const json=(res,code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(obj));};
 async function body(req){let n=0,parts=[];for await(const p of req){n+=p.length;if(n>96000)throw error(413,'Request is too large.');parts.push(p);}try{return JSON.parse(Buffer.concat(parts).toString()||'{}');}catch{throw error(400,'Expected JSON.');}}
-function exampleObs(){try{const d=JSON.parse(readFileSync(path.join(root,'recording-demo.json')));return d.observations??[];}catch{return [];}}
+function exampleEvidence(){try{return JSON.parse(readFileSync(path.join(root,'recording-demo.json')));}catch{return {};}}
+function exampleObs(){return exampleEvidence().observations??[];}
 function observations(data){
  if(!Array.isArray(data))throw error(400,'Observations must be an array.');
  return data.slice(0,20).map((o,i)=>({id:String(o.id||'obs-'+(i+1)).slice(0,64),timestamp_seconds:Math.max(0,Number(o.timestamp_seconds)||0),action:String(o.action??o.text??'').slice(0,600),origin:String(o.origin||'recording').slice(0,80)})).filter(o=>o.action);
@@ -59,6 +60,24 @@ async function action(s,feedback,prev){
  }finally{console.info(JSON.stringify({event:'method.agent.turn',outcome:result,elapsedMs:Date.now()-began}));}
 }
 function outward(s,over={}){const last=s.history.at(-1);return {...last,sessionId:s.id,...over};}
+function publicEvidence(source,obs,sample){
+ const evidence={observations:obs,source:sample?'saved-gemini-video':'gemini-video',label:sample?'Saved Gemini video analysis':'Live Gemini video analysis',applicableToDemo:source.applicableToDemo===true};
+ for(const name of ['interpretation','operationalInsight','recommendedImprovement','model','analyzedAt']){
+  if(typeof source[name]==='string')evidence[name]=source[name].slice(0,1600);
+ }
+ if(Number.isFinite(source.duration_seconds))evidence.duration_seconds=source.duration_seconds;
+ return evidence;
+}
+function publicRevision(p){
+ const {kind,sessionId,version,parent_version,scope,receipt,message,mode,revisionMode,generatedAt,user_feedback,status}=p;
+ return {kind,sessionId,version,parent_version,scope,receipt,message,mode,revisionMode,generatedAt,user_feedback,status,tools:(p.tools||[]).slice(0,8).map(({name,ok})=>({name,ok}))};
+}
+function resume(s){
+ const {interpretation,corrections}=s.inflightStart||s;
+ return {sessionId:s.id,current:publicRevision(s.history.at(-1)),history:s.history.slice(-12,-1).map(publicRevision),
+  turns:(s.turns||[]).slice(-6),interpretation:interpretation||null,corrections:(corrections||[]).map(c=>({observationId:c.observation_id,correctedAction:c.corrected_action})),
+  evidenceSource:s.sample?'demo':'upload',evidence:s.publicEvidence,busy:!!s.busy};
+}
 async function propose(s,feedback){
  const previous=s.history.at(-1),a=await action(s,feedback,previous);
  if(a.interactionId)s.interactionId=a.interactionId;
@@ -81,8 +100,9 @@ async function handler(req,res){
  if(req.method==='POST'){
  if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host;}catch{}if(host!==req.headers.host&&host!==req.headers['x-forwarded-host'])throw error(403,'Cross-site request blocked.');}
  if(route==='/api/analyze-recording'){allow(req,6,'video');if(videoRuns>=Number(process.env.VIDEO_RUN_BUDGET||15))throw error(429,'This demo has reached its recording analysis allowance. The saved example remains available.');if(/^video\/(mp4|webm|quicktime)/.test(req.headers['content-type']||''))videoRuns++;const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
- if(!['/api/recommend','/api/revise','/api/undo'].includes(route))throw error(404,'Not found.');
+ if(!['/api/recommend','/api/revise','/api/undo','/api/resume'].includes(route))throw error(404,'Not found.');
  allow(req,100,'proposals');const d=await body(req);if(!d||typeof d!=='object')throw error(400,'Expected an object.');
+ if(route==='/api/resume')return json(res,200,resume(session(d.sessionId)));
  if(route==='/api/recommend'){
   const uploaded=d.evidenceSource==='upload', sample=exampleObs();
   if(d.evidenceSource&&!['upload','demo','sample'].includes(d.evidenceSource))throw error(422,'Unknown evidence source.');
@@ -91,10 +111,11 @@ async function handler(req,res){
   else if(d.observations!==undefined&&JSON.stringify(observations(d.observations))!==JSON.stringify(observations(sample)))throw error(422,'The saved sample must use its original observations. Use a verified recording for a new procedure.');
   for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
   const s={id:randomUUID(),obs:observations(uploaded?evidence.observations:sample),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:!uploaded};
+  s.publicEvidence=publicEvidence(uploaded?evidence:exampleEvidence(),s.obs,s.sample);
   const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
  const s=session(d.sessionId);
  const original={interpretation:s.interpretation,corrections:s.corrections,interactionId:s.interactionId};
- if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;
+ if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;s.inflightStart=original;
  try{if(route==='/api/undo'){if(s.history.length<2)throw error(400,'There is no earlier proposal.');s.history.pop();const p=s.history.at(-1);s.turns=(s.turns||[]).filter(t=>t.revision<=p.version);s.interactionId=p.interactionId;s.updated=Date.now();return json(res,200,outward(s));}
  if(typeof d.feedback!=='string'||!d.feedback.trim()||d.feedback.length>1800)throw error(400,'Enter feedback of 1–1,800 characters.');
  if(d.operatorInterpretation && typeof d.operatorInterpretation.text==='string'){s.interpretation={text:d.operatorInterpretation.text.slice(0,1000),status:String(d.operatorInterpretation.status||'operator comment').slice(0,90)};}
@@ -109,7 +130,7 @@ async function handler(req,res){
   }
   return json(res,200,r);
  }catch(e){Object.assign(s,original);if(s.activity)s.activity.state='failed';throw e;}
- }finally{s.busy=false;}
+ }finally{s.busy=false;delete s.inflightStart;}
  }
  if(!['GET','HEAD'].includes(req.method))throw error(405,'Method not supported.');
  // Preserve links shared during the earlier ChangeDesk rehearsal.

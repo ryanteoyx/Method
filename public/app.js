@@ -237,7 +237,7 @@ function editRecordedStep(o) {
           });
           $("detail").close();
           drawEvidence();
-          toast("Draft procedure updated. Original evidence preserved.");
+          toast("Draft updated in this page. Send feedback or download the SOP to keep your edit.");
         },
       },
     ],
@@ -339,8 +339,7 @@ function row(c, prev) {
 function updateControls() {
   const has = !!data?.receipt,
     can = has && !pending && !ineligibleRecording;
-  $("try-example").hidden = customEvidence || !has;
-  $("demo-divider").hidden = $("try-example").hidden;
+
   $("save").disabled = ineligibleRecording
     ? !metaObservations().length || pending
     : !can || revisionFailed;
@@ -359,6 +358,7 @@ function updateControls() {
     interpretationStatus.toLowerCase().includes("confirmed") ||
     !metaObservations().length;
   $("edit").disabled = pending || !metaObservations().length;
+  syncJourney();
 }
 function pilotName(r) {
   return r?.scope?.kind === "supplier_ids"
@@ -430,10 +430,10 @@ function draw() {
         ? "No matching invoice recommendation."
         : "Analyze your recording to begin."
     : data?.scope?.kind === "supplier_ids" && data.scope.values?.length === 1
-      ? "Pilot partial-delivery review for " +
+      ? "Review partial deliveries from " +
         receipt.scopeLabel.replace(/ pilot$/, "") +
         "."
-      : "Update the partial-delivery review rule.";
+      : "Review invoices for partial deliveries.";
   $("scope").textContent = receipt ? pilotName(receipt) : "Awaiting proposal";
   $("case-count").textContent = receipt?.affectedCount ?? "—";
   $("value").textContent = receipt ? curr(receipt.totalMinor) : "—";
@@ -447,6 +447,7 @@ function draw() {
       (pending
         ? "Checking the pending queue against the approved supplier policy…"
         : "No proposal has been calculated yet.");
+  $("reason-details").hidden = ineligibleRecording;
   $("clip-improvement").hidden =
     !ineligibleRecording || !evidence?.recommendedImprovement;
   $("clip-improvement-text").textContent =
@@ -657,7 +658,7 @@ function responseValid(a) {
     r.cases.length > 0 && r.cases.every(c => c && typeof c.id === "string" && typeof c.supplier === "string" && typeof c.reason === "string" && (Number.isSafeInteger(c.amountMinor) || (c.amountMinor === null && c.status === "held")) && ["eligible","deferred","held","completed","unchanged"].includes(c.status))
   );
 }
-async function initialize(mode = null) {
+async function initialize(mode = null, keepNotes = false) {
   const n = ++generation;
   revisionFailed = false;
   lastFailedFeedback = "";
@@ -666,7 +667,7 @@ async function initialize(mode = null) {
   const signal = activeAbort.signal;
   data = null;
   history = [];
-  feedbackLog = [];
+  if (!keepNotes) feedbackLog = [];
   savedMode = mode;
   ineligibleRecording = false;
   renderErrors = "";
@@ -691,6 +692,7 @@ async function initialize(mode = null) {
     if (!responseValid(a))
       throw Error("The service returned an incomplete proposal.");
     data = a;
+    rememberSession(a.sessionId);
     savedMode =
       a.mode === "fixture-preview" || a.revisionMode === "fixture-preview"
         ? "fixture-preview"
@@ -855,9 +857,6 @@ async function undo() {
     }
   }
 }
-$("try-example").addEventListener("click", () => {
-  if (!$("scope-chip").disabled) requestAnimationFrame(() => $("scope-chip").focus({preventScroll:true}));
-});
 $("feedback").addEventListener("input", updateControls);
 $("feedback").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -888,7 +887,7 @@ $("confirm").onclick = () => {
     version: data?.version || 1,
   });
   drawEvidence();
-  toast("Interpretation confirmed. The approved policy is unchanged.");
+  toast("Confirmed in this page. Send feedback or download the SOP to keep this confirmation.");
 };
 $("edit").onclick = () => {
   let field;
@@ -926,7 +925,7 @@ $("edit").onclick = () => {
           });
           $("detail").close();
           drawEvidence();
-          toast("Your correction is in the draft SOP and handoff.");
+          toast("Correction added to this draft. Send feedback or download the SOP to keep it.");
         },
       },
     ],
@@ -1094,6 +1093,7 @@ $("cite-policy").onclick = () => $("source").click();
 $("cite-recording").onclick = () => {
   const observations = metaObservations();
   if (!observations.length) return;
+  setStage("method");
   const ref =
     observations.find((o) => /receipt/i.test(stepAction(o))) || observations[0];
   document
@@ -1342,7 +1342,7 @@ $("preview-handoff").onclick = () => {
       { label: "Back to review", fn: () => $("detail").close() },
     ],
   );
-  $("detail").classList.add("handoff-dialog");
+  $("detail").classList.add("handoff-dialog"); syncJourney();
   $("dialog-body").scrollTop = 0;
 };
 function download(name, txt) {
@@ -1364,21 +1364,16 @@ $("save").onclick = () => {
   else exportPlan();
 };
 async function reset() {
+  generation++; activeAbort?.abort(); resetting=true;
   if ($("detail").open) $("detail").close();
-  customEvidence = false;
-  ineligibleRecording = false;
-  stepEdits = {};
-  revisionFailed = false;
-  $("feedback").value = "";
-  interpretation = baseEvidence?.interpretation || broadInterpretation;
-  interpretationStatus = "Inferred · please confirm";
-  evidence = baseEvidence;
-  await recorderMount?.reset?.();
-  await initialize(savedMode);
-  if (data?.receipt) toast("Demo reset to the original proposal.");
+  clearSession(); sourcePicked=false; reviewOpened=false; resumedUpload=false; customEvidence=false;
+  ineligibleRecording=false; revisionFailed=false; pending=false; history=[]; feedbackLog=[]; stepEdits={}; data=null;
+  $("feedback").value=""; $("return-notice").hidden=true; $("reason-details").open=false;
+  evidence=baseEvidence; interpretation=baseEvidence?.interpretation || broadInterpretation; interpretationStatus="Inferred · please confirm";
+  await recorderMount?.reset?.(); resetting=false; announce(""); setStage("capture",false); draw(); toast("Ready for a new recording.");
 }
 $("reset").onclick = () => {
-  if (!history.length && !feedbackLog.length && !customEvidence) {
+  if (!sourcePicked && !customEvidence) {
     reset();
     return;
   }
@@ -1389,7 +1384,7 @@ $("reset").onclick = () => {
       piece(
         p,
         "p",
-        "This returns the demo recording and starts a new proposal. Download your current plan first if you want to keep it.",
+        "Starting over clears this recording and its draft from the workspace. Download anything you want to keep first.",
       ),
     [
       { label: "Reset workspace", primary: true, fn: reset },
@@ -1397,57 +1392,91 @@ $("reset").onclick = () => {
     ],
   );
 };
-async function evidenceChanged(newEvidence) {
-  if (!booted) {
-    evidence = newEvidence;
-    return;
-  }
-  if (
-    newEvidence &&
-    baseEvidence &&
-    JSON.stringify(newEvidence) === JSON.stringify(baseEvidence)
-  ) {
+async function evidenceChanged(next) {
+  if (!booted || resetting) return;
+  if (next && baseEvidence && next.media_sha256===baseEvidence.media_sha256 && next.source===baseEvidence.source) {
     if (!customEvidence) return;
-    customEvidence = false;
-    stepEdits = {};
-    evidence = baseEvidence;
-    interpretation = baseEvidence.interpretation || broadInterpretation;
-    interpretationStatus = "Inferred · please confirm";
-    await initialize(savedMode);
-    return;
+    selectSample(); return;
   }
-  generation++;
-  activeAbort?.abort();
-  if ($("detail").open) $("detail").close();
-  revisionFailed = false;
-  $("feedback").value = "";
-  customEvidence = true;
-  stepEdits = {};
-  evidence = newEvidence;
-  data = null;
-  history = [];
-  feedbackLog = [];
-  pending = false;
-  ineligibleRecording = true;
-  interpretation =
-    newEvidence?.interpretation ||
-    "The recording needs an interpretation before a review proposal can be made.";
-  interpretationStatus = "Inferred · please confirm";
-  if (newEvidence?.applicableToDemo === true && !safe(newEvidence.recordingProof)) {
-    draw();
-    announce("Your procedure is available. Choose Analyze with Gemini again to verify the recording before previewing invoice impact.", true);
-    return;
+  generation++; activeAbort?.abort(); if ($("detail").open) $("detail").close();
+  clearSession(); data=null; pending=false; revisionFailed=false; renderErrors=""; history=[]; feedbackLog=[]; stepEdits={};
+  customEvidence=true; resumedUpload=false; sourcePicked=Boolean(next); reviewOpened=false;
+  evidence=next; ineligibleRecording=true; interpretation=next?.interpretation||""; interpretationStatus="Inferred · please confirm";
+  $("feedback").value=""; $("return-notice").hidden=true; announce("");
+  setStage(next?"method":"capture",true); draw();
+  if(next?.applicableToDemo===true && safe(next.recordingProof)) await initialize(savedMode,true);
+}
+let stage="capture", sourcePicked=false, reviewOpened=false, resumedUpload=false, resetting=false;
+const SESSION_KEY="method.work.session.v1";
+function clearSession(){try{sessionStorage.removeItem(SESSION_KEY)}catch{}}
+function rememberSession(id){try{sessionStorage.setItem(SESSION_KEY,id)}catch{}}
+function readSession(){try{return sessionStorage.getItem(SESSION_KEY)}catch{return null}}
+function syncJourney(){
+  $("nav-method").disabled=!sourcePicked;
+  $("nav-review").disabled=!sourcePicked || !reviewOpened;
+  $("nav-handoff").disabled=!sourcePicked || !reviewOpened || $("preview-handoff").disabled;
+  $("continue-capture").hidden=!sourcePicked;
+  $("to-review").disabled=!sourcePicked;
+  $("opportunity-note").hidden=!sourcePicked || !data?.receipt;
+  $("opportunity-copy").textContent=data?.receipt ? "Potential improvement found · "+data.receipt.affectedCount+" pending "+(data.receipt.affectedCount===1?"invoice qualifies":"invoices qualify")+" for review." : "";
+  $("preview-handoff").firstChild.textContent=ineligibleRecording?"Review procedure ":"Review handoff ";
+  $("unavailable-video").hidden=!resumedUpload;
+  $("use-example").disabled=!baseEvidence;
+  const active=$("detail").open && $("detail").classList.contains("handoff-dialog")?"handoff":stage;
+  for(const n of ["capture","method","review","handoff"]){const btn=$("nav-"+n); if(n===active)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current")}
+}
+function setStage(next, push=true, focus=true){
+  if(!["capture","method","review"].includes(next))next="capture";
+  if(next!=="capture"&&!sourcePicked)next="capture";
+  if(next==="review"&&!reviewOpened)next="method";
+  stage=next; document.body.dataset.stage=stage;
+  document.body.dataset.custom=String(customEvidence && !resumedUpload);
+  for(const id of ["capture","method","review"])$(id+"-stage").hidden=id!==stage;
+  const recorder=$("recording-panel"),slot=$(stage==="method"&&!resumedUpload?"method-slot":"capture-slot");
+  if(recorder.parentNode!==slot) slot.append(recorder);
+  if(stage!=="method")recorder.querySelector("video")?.pause();
+  const marker={methodStage:stage,methodSource:sourcePicked||customEvidence?(customEvidence?"upload":"demo"):null};
+  if(push && window.history.state?.methodStage!==stage)window.history.pushState(marker,"",location.pathname+location.search);
+  else window.history.replaceState(marker,"",location.pathname+location.search);
+  syncJourney();
+  if(focus){window.scrollTo(0,0);$(stage==="capture"?"capture-title":stage==="method"?"evidence-title":"proposal-title").focus({preventScroll:true})}
+}
+async function selectSample(){
+  if(!baseEvidence)return;
+  if(customEvidence){generation++;activeAbort?.abort();pending=false;resetting=true;await recorderMount?.reset?.();resetting=false;clearSession();data=null;history=[];feedbackLog=[];stepEdits={};reviewOpened=false}
+  if(!sourcePicked||customEvidence){evidence=baseEvidence;interpretation=baseEvidence.interpretation||broadInterpretation;interpretationStatus="Inferred · please confirm"}
+  customEvidence=false;resumedUpload=false;sourcePicked=true;ineligibleRecording=false;$("return-notice").hidden=true;draw();setStage("method");
+  if(!data&&!pending) await initialize(savedMode,true);
+}
+async function openReview(){
+  if(!sourcePicked)return;
+  reviewOpened=true;setStage("review");
+  if(data||pending)return;
+  if(customEvidence && (evidence?.applicableToDemo!==true || (!resumedUpload && !safe(evidence?.recordingProof)))){
+    ineligibleRecording=true;draw();announce(evidence?.applicableToDemo===true?"Analyze the clip again to verify it before calculating invoice impact.":"This recording has its own procedure. No invoice impact was calculated.");return;
   }
-  if (newEvidence?.applicableToDemo === true) {
-    await initialize(savedMode);
-    return;
-  }
-  draw();
-  announce(
-    newEvidence
-      ? "This clip does not support the prepared invoice pilot. Its own draft procedure and insight are available above."
-      : "Waiting for analysis of the selected recording.",
-  );
+  await initialize(savedMode,true);
+}
+$("use-example").onclick=selectSample; $("to-review").onclick=openReview;
+$("continue-capture").onclick=()=>setStage("method"); $("nav-handoff").onclick=()=>$("preview-handoff").click();
+for(const id of ["capture","method","review"])$("nav-"+id).onclick=()=>setStage(id);
+window.addEventListener("popstate",e=>{if($("detail").open)$("detail").close();setStage(e.state?.methodStage||"capture",false)});
+$("detail").addEventListener("close",syncJourney);
+function returned(note){$("return-notice").textContent=note;$("return-notice").hidden=false}
+async function restoreSession(id,marker){
+  const a=await post("/api/resume",{sessionId:id});
+  if(!responseValid(a.current)||a.current.sessionId!==id)throw Error("The previous proposal could not be verified.");
+  data=a.current;history=Array.isArray(a.history)?a.history.filter(v=>responseValid(v)&&v.sessionId===id):[];
+  customEvidence=a.evidenceSource==="upload";resumedUpload=customEvidence;sourcePicked=true;reviewOpened=true;ineligibleRecording=false;
+  evidence=customEvidence?a.evidence:baseEvidence;
+  if(!evidence)throw Error("The original recording evidence was unavailable.");
+  interpretation=a.interpretation?.text||evidence?.interpretation||broadInterpretation;interpretationStatus=a.interpretation?.status||"Inferred · please confirm";
+  stepEdits=Object.fromEntries((a.corrections||[]).map(c=>[c.observationId,c.correctedAction]));
+  feedbackLog=(a.turns||[]).map(t=>({version:t.revision,text:t.operator_feedback,response:t.response,type:t.kind==="proposal"?"Pilot feedback":t.kind}));
+  savedMode=data.mode==="fixture-preview"||data.revisionMode==="fixture-preview"?"fixture-preview":null;
+  draw();setStage(marker?.methodStage||"review",false,false);
+  if(a.busy){returned("A previous request is still finishing. Refresh to load its result.");pending=true;updateControls()}
+  else returned(customEvidence?"Restored your verified review. Uploaded video playback requires selecting the original file again.":"Restored your invoice review.");
 }
 async function start() {
   draw();
@@ -1472,10 +1501,12 @@ async function start() {
       );
   }
   booted = true;
-  await initialize(
-    new URLSearchParams(location.search).get("mode") === "fixture"
-      ? "fixture-preview"
-      : null,
-  );
+  savedMode=new URLSearchParams(location.search).get("mode")==="fixture"?"fixture-preview":null;
+  announce("");
+  const marker=window.history.state, id=readSession();
+  if(id){try{await restoreSession(id,marker);return}catch(e){clearSession();data=null;sourcePicked=false;customEvidence=false;resumedUpload=false;returned(e.status===410?"The previous review expired. Choose a recording to start again.":"The previous review could not be restored. Choose a recording to start again.")}}
+  else if(marker?.methodSource==="demo"&&baseEvidence){sourcePicked=true;setStage(marker.methodStage==="capture"?"capture":"method",false,false);draw();return}
+  else if(marker?.methodSource==="upload")returned("Select the original video again. Unsubmitted uploads do not survive a page refresh.");
+  setStage("capture",false,false);draw();
 }
 start();
