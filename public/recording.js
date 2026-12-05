@@ -2,6 +2,7 @@ const DEMO_VIDEO = '/recording-demo.mp4';
 const DEMO_INFO = '/recording-demo.json';
 const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_SECONDS = 90;
+const RECORD_LABEL = 'Show us how you work';
 const MEDIA = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 
 function supportedRecorderType() {
@@ -20,12 +21,23 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     <div class="uw-rec-player">
       <video controls playsinline preload="metadata" poster="/recording-demo.jpg" aria-label="Invoice exception screen recording"></video>
     </div>
-    <div class="uw-rec-meta"><span data-rec-label>INV-100 · Historical example</span><span data-rec-time></span></div>
-    <div class="uw-rec-controls">
-      <button type="button" data-rec-record><span class="uw-rec-dot" aria-hidden="true"></span><span data-rec-record-label>Record screen</span></button>
-      <button type="button" data-rec-upload>Upload clip</button>
-      <a href="/recording-case.html" target="_blank" rel="noopener">Open example ↗</a>
+    <div class="uw-rec-meta">
+      <span data-rec-label>INV-100 · Historical example</span><span data-rec-time></span>
+      <a href="/recording-case.html" target="_blank" rel="noopener" aria-label="Open historical invoice example in a new tab">Open example
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+      </a>
     </div>
+    <div class="uw-rec-controls">
+      <button type="button" data-rec-record aria-describedby="uw-record-hint">
+        <svg class="uw-rec-camera" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 4.2-3a1 1 0 0 1 1.6.8v8.4a1 1 0 0 1-1.6.8L16 14z"/></svg>
+        <span class="uw-rec-stop" aria-hidden="true"></span><span data-rec-record-label>${RECORD_LABEL}</span>
+      </button>
+      <button type="button" data-rec-upload>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+        Upload clip
+      </button>
+    </div>
+    <span class="uw-rec-sr-only" id="uw-record-hint">Record a screen, window or browser tab.</span>
     <input class="uw-rec-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" data-rec-input>
     <div class="uw-rec-actions" hidden>
       <button type="button" data-rec-analyze>Analyze with Gemini</button>
@@ -63,7 +75,7 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     stream = null;
     capturing = false;
     record.removeAttribute('data-recording');
-    recordLabel.textContent = 'Record screen';
+    recordLabel.textContent = RECORD_LABEL;
     upload.disabled = false;
     record.disabled = false;
   }
@@ -77,6 +89,7 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     source = null;
     releaseURL();
     video.poster = '/recording-demo.jpg';
+    video.setAttribute('aria-label', 'Historical invoice exception screen recording');
     video.src = DEMO_VIDEO;
     video.load();
     actions.hidden = true;
@@ -104,6 +117,7 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     source = {file, mime};
     objectURL = URL.createObjectURL(file);
     video.removeAttribute('poster');
+    video.setAttribute('aria-label', 'Selected recording: ' + name);
     video.src = objectURL;
     video.load();
     actions.hidden = false;
@@ -153,7 +167,7 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
       const start = Date.now();
       const tick = () => {
         const elapsed = (Date.now()-start)/1000;
-        recordLabel.textContent = 'Stop · ' + clock(elapsed);
+        recordLabel.textContent = 'Stop recording · ' + clock(elapsed);
         if (elapsed >= MAX_SECONDS) stopCapture();
       };
       tick(); captureTimer = setInterval(tick,400);
@@ -169,14 +183,14 @@ export function mountRecording(root, { onAnalysis = () => {} } = {}) {
     analysisAbort?.abort();
     analysisAbort = new AbortController();
     analyze.disabled = true;
-    notice('Gemini is reading the recording and drafting timestamped steps…');
+    notice('Reviewing your recording and drafting timestamped steps…');
     try {
       const response = await fetch('/api/analyze-recording',{method:'POST',headers:{'Content-Type':source.mime},body:source.file,signal:analysisAbort.signal});
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'The analysis service did not return observations.');
       if (version !== request || disposed) return;
       onAnalysis(result);
-      notice('Gemini finished. The draft procedure now uses this recording.');
+      notice('Your working method now includes steps from this recording.');
     } catch(error) {
       if (version !== request || disposed || error.name === 'AbortError') return;
       notice(error.message || 'The recording could not be analysed. Try again.',true);

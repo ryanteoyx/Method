@@ -1,85 +1,88 @@
 WEBVTT
 
-00:00:00.220 --> 00:00:02.905
-This is ChangeDesk for accounts payable.
+00:00:00.220 --> 00:00:00.985
+Meet Method.
 
-00:00:02.905 --> 00:00:10.511
-Show it how you handle one invoice exception, then decide which other invoices the improvement should cover.
+00:00:00.985 --> 00:00:08.639
+An accounts payable operator shows how she handles an exception, then shapes which invoices a new review rule should cover.
 
-00:00:11.220 --> 00:00:15.438
+00:00:08.639 --> 00:00:13.231
+Watch what changes when she asks to start with just one supplier.
+
+00:00:13.940 --> 00:00:18.158
 Watch the operator handle a historical example in our synthetic workspace.
 
-00:00:15.438 --> 00:00:18.505
+00:00:18.158 --> 00:00:21.225
 The purchase order is for a hundred units.
 
-00:00:18.505 --> 00:00:22.339
+00:00:21.225 --> 00:00:25.059
 Forty were accepted, and Straits Components billed those same forty.
 
-00:00:22.339 --> 00:00:25.790
+00:00:25.059 --> 00:00:28.510
 The old rule still waits for the whole order.
 
-00:00:25.790 --> 00:00:30.391
+00:00:28.510 --> 00:00:33.111
 The operator checks the supplier record and sends the invoice to review.
 
-00:00:31.100 --> 00:00:33.938
+00:00:33.820 --> 00:00:36.658
 Gemini turns the recording into timestamped steps.
 
-00:00:33.938 --> 00:00:39.208
+00:00:36.658 --> 00:00:41.928
 You can jump to the evidence, correct an observation, or confirm the interpretation.
 
-00:00:39.208 --> 00:00:42.451
+00:00:41.928 --> 00:00:45.171
 The approved supplier policy is a separate source.
 
-00:00:42.451 --> 00:00:46.911
+00:00:45.171 --> 00:00:49.631
 The recording alone cannot tell us why the exception is allowed.
 
-00:00:47.620 --> 00:00:49.952
+00:00:50.340 --> 00:00:52.672
 Now look at the pending queue.
 
-00:00:49.952 --> 00:00:52.285
+00:00:52.672 --> 00:00:55.005
 Two more invoices meet that condition.
 
-00:00:52.285 --> 00:00:56.172
+00:00:55.005 --> 00:00:58.892
 Together they represent two thousand Singapore dollars of invoice value.
 
-00:00:56.172 --> 00:00:59.671
+00:00:58.892 --> 00:01:02.391
 Meridian stays on hold because nothing has been received.
 
-00:01:00.380 --> 00:01:03.024
+00:01:03.100 --> 00:01:05.744
 But the operator wants a smaller rollout.
 
-00:01:03.024 --> 00:01:04.913
+00:01:05.744 --> 00:01:07.633
 Start with Straits Components only.
 
-00:01:04.913 --> 00:01:07.934
+00:01:07.633 --> 00:01:10.654
 This is a live Gemini Managed Agent request.
 
-00:01:07.934 --> 00:01:15.111
+00:01:10.654 --> 00:01:17.831
 The agent reads the work context and asks the preview tool to calculate the consequences of the new scope.
 
-00:01:15.820 --> 00:01:20.985
+00:01:18.540 --> 00:01:23.705
 Now only one invoice qualifies, worth one thousand Singapore dollars.
 
-00:01:20.985 --> 00:01:24.600
+00:01:23.705 --> 00:01:27.320
 Harbour is deferred by the operator’s choice.
 
-00:01:24.600 --> 00:01:27.183
+00:01:27.320 --> 00:01:29.903
 Meridian still needs a receipt.
 
-00:01:27.183 --> 00:01:28.732
+00:01:29.903 --> 00:01:31.452
 The pilot changed.
 
-00:01:28.732 --> 00:01:31.831
+00:01:31.452 --> 00:01:34.551
 The approved company policy stayed intact.
 
-00:01:32.540 --> 00:01:39.280
+00:01:35.260 --> 00:01:42.000
 The operator can inspect the earlier version, undo the change, or save the revised plan.
 
-00:01:39.280 --> 00:01:44.672
+00:01:42.000 --> 00:01:47.392
 The download includes the procedure, evidence, affected invoices and an acceptance example.
 
-00:01:44.672 --> 00:01:47.368
+00:01:47.392 --> 00:01:50.088
 No invoice was approved or paid.
 
-00:01:47.368 --> 00:01:52.311
+00:01:50.088 --> 00:01:55.031
 One correction shaped a plan the operator can actually hand over.

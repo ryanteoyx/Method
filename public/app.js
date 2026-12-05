@@ -138,10 +138,10 @@ function modeLabel(m, revision = data?.revisionMode) {
         : "Checking agent";
 }
 function labelStatus(c) {
-  if (c.status === "eligible") return "Ready for review";
+  if (c.status === "eligible") return "Included · ready for review";
   if (c.status === "deferred") return "Deferred by your scope";
   if (c.status === "completed") return "Completed";
-  if (c.id === "INV-103") return "Waiting for receipt";
+  if (c.id === "INV-103") return "Still waiting · no receipt";
   return c.status === "unchanged" ? "Unchanged" : "Control retained";
 }
 function tagStatus(c) {
@@ -286,7 +286,7 @@ function drawEvidence() {
   $("view-sop").disabled = !obs.length;
 }
 function showCase(c) {
-  dlg(c.id + " · " + c.supplier, "Impact preview", (p) => {
+  dlg(c.id + " · " + c.supplier, "Potential impact", (p) => {
     p.append(tagStatus(c));
     pair(p, "Why this outcome?", c.reason);
     pair(
@@ -338,6 +338,7 @@ function updateControls() {
     ? !metaObservations().length || pending
     : !can || revisionFailed;
   $("preview-handoff").disabled = $("save").disabled;
+  $("open-plan").disabled = $("save").disabled;
   $("feedback").disabled = !can;
   $("send").disabled = !can || !$("feedback").value.trim();
   $("scope-chip").disabled = !can;
@@ -352,6 +353,27 @@ function updateControls() {
     !metaObservations().length;
   $("edit").disabled = pending || !metaObservations().length;
 }
+function pilotName(r) {
+  return r?.scope?.kind === "supplier_ids"
+    ? r.scopeLabel.replace(/ pilot$/, "") + " only"
+    : "Preferred suppliers";
+}
+function implementationFor(r) {
+  if (!r)
+    return {
+      title: "Awaiting proposal",
+      step: "The plan will follow the calculated preview.",
+    };
+  const named = r.scope.kind === "supplier_ids";
+  return {
+    title: named ? "Supplier-specific pilot" : "Preferred-supplier pilot",
+    step: named
+      ? "Test the proposed rule with " +
+        r.scopeLabel.replace(/ pilot$/, "") +
+        " only. Keep other suppliers on the current process."
+      : "Test accepted partial deliveries for Preferred suppliers, then review the results with accounts payable.",
+  };
+}
 function draw() {
   drawEvidence();
   const receipt = data?.receipt,
@@ -365,6 +387,24 @@ function draw() {
   $("scope-line").hidden = ineligibleRecording;
   $("stats").hidden = ineligibleRecording;
   $("impact-panel").hidden = ineligibleRecording;
+  $("implementation").hidden = ineligibleRecording;
+  $("rule-compare").hidden = ineligibleRecording;
+  $("source-row").hidden = ineligibleRecording;
+  const plan = implementationFor(receipt);
+  $("implementation-title").textContent = plan.title;
+  $("implementation-step").textContent = plan.step;
+  $("open-plan").disabled = !receipt || pending || revisionFailed;
+  $("cite-recording").disabled = !metaObservations().length;
+  $("cite-recording-label").textContent = customEvidence
+    ? "Uploaded recording"
+    : "INV-100 recording";
+  $("proposed-behaviour").textContent =
+    receipt?.scope?.kind === "supplier_ids"
+      ? "Send covered partial invoices from " +
+        receipt.scopeLabel.replace(/ pilot$/, "") +
+        " to review."
+      : "Send covered partial invoices from Preferred suppliers to review.";
+  document.body.classList.toggle("is-revised", changed);
   $("why").disabled = ineligibleRecording || !receipt;
   $("export-version").textContent = data ? "v" + data.version : "";
   const engine = $("engine-status");
@@ -373,7 +413,9 @@ function draw() {
     : pending
       ? "Preparing preview"
       : "No proposal";
-  $("version").textContent = data ? "Proposal v" + data.version : "Draft";
+  $("version").textContent = data
+    ? "Revision " + String(data.version).padStart(2, "0")
+    : "Draft";
   $("proposal-title").textContent = ineligibleRecording
     ? evidence?.operationalInsight
       ? "An insight from this recording"
@@ -385,7 +427,7 @@ function draw() {
         receipt.scopeLabel.replace(/ pilot$/, "") +
         "."
       : "Update the partial-delivery review rule.";
-  $("scope").textContent = receipt?.scopeLabel || "Awaiting proposal";
+  $("scope").textContent = receipt ? pilotName(receipt) : "Awaiting proposal";
   $("case-count").textContent = receipt?.affectedCount ?? "—";
   $("value").textContent = receipt ? curr(receipt.totalMinor) : "—";
   $("minutes").textContent = receipt ? receipt.minutes + " min" : "—";
@@ -433,7 +475,7 @@ function draw() {
   if (changed) {
     const old = prior.receipt,
       newR = receipt;
-    const caption = piece(strip, "strong", "Changed by your feedback");
+    const caption = piece(strip, "strong", "Refined with your input");
     if (typeof data.user_feedback === "string" && data.user_feedback) {
       caption.title = data.user_feedback;
     }
@@ -473,7 +515,7 @@ function draw() {
     }
     const action = el("div", "tools");
     action.append(
-      button("View previous version", "", () => showPrevious()),
+      button("Previous revisions", "", () => showPrevious()),
       button("Undo scope change", "", () => undo()),
     );
     strip.append(action);
@@ -486,49 +528,112 @@ function draw() {
   updateControls();
 }
 function showPrevious() {
-  const last = history.at(-1);
-  if (!last) return;
-  dlg("Proposal v" + last.version, "Previous version", (p) => {
-    pair(p, "Scope", last.receipt.scopeLabel);
-    pair(
-      p,
-      "Impact",
-      last.receipt.affectedCount +
-        " affected invoices · " +
-        curr(last.receipt.totalMinor),
-    );
-    for (const c of last.receipt.cases.slice(0, 3)) {
-      piece(p, "p", c.id + " · " + c.supplier + " — " + labelStatus(c));
+  if (!history.length) return;
+  dlg("Previous revisions", "Proposal history", (p) => {
+    for (const rev of [...history].reverse()) {
+      const section = el("section", "prior-revision");
+      p.append(section);
+      pair(
+        section,
+        "Revision " + String(rev.version).padStart(2, "0"),
+        pilotName(rev.receipt),
+      );
+      piece(
+        section,
+        "p",
+        rev.receipt.affectedCount +
+          " affected · " +
+          curr(rev.receipt.totalMinor) +
+          " entering review.",
+      );
+      piece(section, "p", implementationFor(rev.receipt).step, "minor");
+      for (const c of rev.receipt.cases.slice(0, 3))
+        piece(
+          section,
+          "p",
+          c.id + " · " + c.supplier + " — " + labelStatus(c),
+          "minor",
+        );
     }
-    piece(
-      p,
-      "p",
-      "This read-only snapshot precedes your latest feedback.",
-      "minor",
-    );
   });
 }
 function busy(s) {
   pending = true;
   announce(s);
-  if (
-    (data?.mode === "live-managed-agent" ||
-      data?.revisionMode === "live-managed-agent") &&
-    s.startsWith("Updating")
-  ) {
-    const t = Date.now();
-    progressTimer = setInterval(() => {
-      if (!pending) return;
-      const sec = Math.floor((Date.now() - t) / 1000);
-      $("feedback-notice").textContent =
-        sec < 12
-          ? "Updating from your feedback… " + sec + "s"
-          : "Waiting for the Managed Agent · " +
-            sec +
-            "s. Your previous preview remains visible.";
-    }, 1000);
-  }
   updateControls();
+}
+function followActivity(activityId, sessionId, token) {
+  const t0 = Date.now();
+  let reading = false;
+  const tick = async () => {
+    if (reading || !pending || token !== generation) return;
+    reading = true;
+    try {
+      const q = new URLSearchParams({ sessionId, activityId });
+      const r = await fetch("/api/activity?" + q.toString(), {
+        cache: "no-store",
+        signal: activeAbort?.signal,
+      });
+      if (!r.ok) return;
+      const x = await r.json();
+      if (!pending || token !== generation || data?.sessionId !== sessionId)
+        return;
+      const msg = x.events
+        ?.filter((e) => typeof e.label === "string")
+        .at(-1)?.label;
+      $("feedback-notice").textContent =
+        (msg || "Waiting for the recommendation service") +
+        " · " +
+        Math.floor((Date.now() - t0) / 1000) +
+        "s";
+    } catch {
+    } finally {
+      reading = false;
+    }
+  };
+  progressTimer = setInterval(tick, 1200);
+  tick();
+}
+function animateImpact(from, to) {
+  if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return;
+  const id = to.sessionId + ":" + to.version;
+  const begin = performance.now(),
+    duration = 250;
+  const fields = [
+    [
+      "case-count",
+      from.receipt.affectedCount,
+      to.receipt.affectedCount,
+      String,
+    ],
+    ["value", from.receipt.totalMinor, to.receipt.totalMinor, curr],
+    ["minutes", from.receipt.minutes, to.receipt.minutes, (n) => n + " min"],
+  ];
+  const nodes = fields
+    .map(([key, a, b, fmt]) => [
+      document.querySelector("#" + key + " .current-metric"),
+      a,
+      b,
+      fmt,
+    ])
+    .filter(([node, a, b]) => node && a !== b);
+  const ticks = (t) => {
+    if (!data || data.sessionId + ":" + data.version !== id) return;
+    const pct = Math.min(1, Math.max(0, (t - begin) / duration)),
+      ease = 1 - Math.pow(1 - pct, 3);
+    for (const [node, a, b, fmt] of nodes)
+      node.textContent = fmt(Math.round(a + (b - a) * ease));
+    if (pct < 1) requestAnimationFrame(ticks);
+  };
+  document.documentElement.classList.remove("refine-pulse");
+  void document.documentElement.offsetWidth;
+  document.documentElement.classList.add("refine-pulse");
+  setTimeout(
+    () => document.documentElement.classList.remove("refine-pulse"),
+    275,
+  );
+  requestAnimationFrame(ticks);
 }
 function responseValid(a) {
   return (
@@ -609,6 +714,11 @@ async function revise(text) {
   revisionFailed = false;
   lastFailedFeedback = "";
   busy("Updating from your feedback…");
+  const live =
+    data.mode === "live-managed-agent" ||
+    data.revisionMode === "live-managed-agent";
+  const activityId = live ? crypto.randomUUID() : null;
+  if (activityId) followActivity(activityId, data.sessionId, n);
   try {
     const a = await post(
       "/api/revise",
@@ -616,6 +726,7 @@ async function revise(text) {
         sessionId: data.sessionId,
         version: data.version,
         feedback,
+        ...(activityId ? { activityId } : {}),
         operatorInterpretation: {
           text: interpretation,
           status: interpretationStatus,
@@ -642,6 +753,7 @@ async function revise(text) {
       requestAnimationFrame(() => {
         const card = $("proposal");
         card.classList.add("fresh");
+        animateImpact(old, a);
         if (
           matchMedia("(max-width: 740px)").matches &&
           card.getBoundingClientRect().bottom < 0
@@ -828,7 +940,7 @@ $("source").onclick = () =>
   });
 $("view-sop").onclick = () =>
   dlg(
-    "Draft operating procedure",
+    "Your working method",
     "Evidence review",
     (p) => {
       piece(p, "p", evidence?.label || "Current recording");
@@ -886,12 +998,12 @@ $("view-sop").onclick = () =>
       {
         label: "Save draft SOP",
         primary: true,
-        fn: () => download("ChangeDesk-draft-SOP.md", sopMarkdown()),
+        fn: () => download("Method-draft-SOP.md", sopMarkdown()),
       },
     ],
   );
 $("why").onclick = () =>
-  dlg("Why this improvement first?", "Recommendation rationale", (p) => {
+  dlg("Why this improvement", "Recommendation rationale", (p) => {
     pair(
       p,
       "Repeated friction",
@@ -943,7 +1055,7 @@ $("time-info").onclick = () =>
   });
 $("more-cases").onclick = () => {
   if (!data) return;
-  dlg("Additional invoice controls", "Impact preview", (p) => {
+  dlg("Additional invoice controls", "Potential impact", (p) => {
     piece(
       p,
       "p",
@@ -956,6 +1068,22 @@ $("more-cases").onclick = () => {
     }
   });
 };
+$("cite-policy").onclick = () => $("source").click();
+$("cite-recording").onclick = () => {
+  const observations = metaObservations();
+  if (!observations.length) return;
+  const ref =
+    observations.find((o) => /receipt/i.test(stepAction(o))) || observations[0];
+  document
+    .querySelector("#recording-panel")
+    .scrollIntoView({ block: "nearest" });
+  document.dispatchEvent(
+    new CustomEvent("unwork-seek", {
+      detail: { seconds: ref.timestamp_seconds },
+    }),
+  );
+};
+$("open-plan").onclick = () => $("preview-handoff").click();
 $("engine-status").onclick = () =>
   dlg("How this proposal was generated", "Run details", (p) => {
     if (data) {
@@ -999,7 +1127,7 @@ $("engine-status").onclick = () =>
   });
 function sopMarkdown() {
   const a = [
-    "# Draft operating procedure",
+    "# Your working method",
     "",
     evidence?.label || "Recording observations unavailable.",
     "",
@@ -1059,11 +1187,11 @@ function planMarkdown() {
     "Proposal version " + data.version + " · " + modeLabel(data.mode),
     "",
     "## Pilot scope",
-    r.scopeLabel,
+    pilotName(r),
     "",
     data.message,
     "",
-    "## Impact preview",
+    "## Potential impact",
     r.affectedCount +
       " affected invoice" +
       (r.affectedCount === 1 ? "" : "s") +
@@ -1105,7 +1233,11 @@ function planMarkdown() {
         )
       : ["No operator feedback recorded."]),
     "",
-    "## Implementation handoff",
+    "## Implementation plan",
+    implementationFor(r).title,
+    "",
+    implementationFor(r).step,
+    "",
     "Limit the implementation pilot to " +
       r.scopeLabel.replace(/ pilot$/, "") +
       ". Preserve all existing controls. An implementer should validate case outcomes with the process owner before enabling any change.",
@@ -1127,8 +1259,7 @@ function planMarkdown() {
 }
 function exportPlan() {
   const text = planMarkdown();
-  if (text)
-    download("ChangeDesk-improvement-plan-v" + data.version + ".md", text);
+  if (text) download("Method-improvement-plan-v" + data.version + ".md", text);
 }
 // Only render the handful of Markdown constructs our handoff generator emits.
 // Every word, including user and model input, is inserted as text.
@@ -1173,10 +1304,10 @@ $("preview-handoff").onclick = () => {
   const text = isSop ? sopMarkdown() : planMarkdown();
   if (!text) return;
   const filename = isSop
-    ? "ChangeDesk-draft-SOP.md"
-    : "ChangeDesk-improvement-plan-v" + data.version + ".md";
+    ? "Method-draft-SOP.md"
+    : "Method-improvement-plan-v" + data.version + ".md";
   dlg(
-    isSop ? "Draft operating procedure" : "Improvement plan · v" + data.version,
+    isSop ? "Your working method" : "Improvement plan · v" + data.version,
     "Handoff preview",
     (p) => renderHandoff(p, text),
     [
@@ -1206,7 +1337,7 @@ function download(name, txt) {
 }
 $("save").onclick = () => {
   if (customEvidence && ineligibleRecording && metaObservations().length)
-    download("ChangeDesk-draft-SOP.md", sopMarkdown());
+    download("Method-draft-SOP.md", sopMarkdown());
   else exportPlan();
 };
 async function reset() {

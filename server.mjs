@@ -30,13 +30,25 @@ function savedInitial(s){
   return {kind:'proposal',mode:'saved-managed-agent',message:v.message,scope:receipt.scope,receipt,tools:v.tools,generatedAt:v.generatedAt,revisionMode:liveEnabled()?'live-managed-agent':'fixture-preview'};
  }catch{return null;}
 }
+function mark(s,stage,label){
+ if(!s.activity||s.activity.state!=='running')return;
+ if(!s.activity.events.some(e=>e.stage===stage))s.activity.events.push({stage,label,at:new Date().toISOString()});
+}
+function agentContext(s,prev){
+ const base=context(s.obs), corrections=s.corrections||[];
+ return {...base,recording_subject:s.sample?'historical demo':'uploaded recording',recording_example:s.sample?base.recording_example:null,operator_interpretation:s.interpretation||null,operator_corrections:corrections,
+  draft_procedure:s.obs.map(o=>{const edit=corrections.find(c=>c.observation_id===o.id);return {observation_id:o.id,timestamp_seconds:o.timestamp_seconds,action:edit?.corrected_action||o.action,origin:edit?'operator correction':'recording'};}),
+  current_recommendation:prev?{revision:prev.version,message:prev.message,scope:prev.scope,affectedCaseIds:prev.receipt.affectedCaseIds,totalMinor:prev.receipt.totalMinor,currency:prev.receipt.currency}:null,
+  prior_feedback:(s.turns||[]).slice(-6)
+ };
+}
 async function action(s,feedback,prev){
  if(!prev){const cached=savedInitial(s);if(cached)return cached;}
  if(!liveEnabled()||s.fixture)return fixtureAction(feedback,prev);
  if(liveRuns>=activeLimit)throw error(429,'This demo has reached its live request allowance. Use the labelled sample preview.');
  liveRuns++;
  try{
- const {runAgent}=await import('./agent.mjs');return await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>({...context(s.obs),recording_subject:s.sample?'historical demo':'uploaded recording',recording_example:s.sample?context(s.obs).recording_example:null,operator_interpretation:s.interpretation||null,operator_corrections:s.corrections||[]}),interactionId:s.interactionId||undefined});
+ const {runAgent}=await import('./agent.mjs');return await runAgent({feedback,previous:prev||null,observations:s.obs,preview,getContext:()=>agentContext(s,prev),onActivity:(stage,label)=>mark(s,stage,label),interactionId:s.interactionId||undefined});
  }catch(e){console.error('Managed agent unavailable:',String(e?.code||e?.status||e?.name||'request failed').slice(0,60));throw error(503,'The live Managed Agent did not complete this request. Retry or choose the labelled sample preview. Your previous proposal is unchanged.');}
 }
 function outward(s,over={}){const last=s.history.at(-1);return {...last,sessionId:s.id,...over};}
@@ -54,7 +66,11 @@ const requests=new Map();
 function allow(req,max,group){let now=Date.now(),key=group+':'+String(req.socket.remoteAddress||'');let entry=requests.get(key);if(!entry||now-entry.start>60000){entry={n:0,start:now};requests.set(key,entry);}if(++entry.n>max)throw error(429,'Too many requests. Please retry in a minute.');}
 async function handler(req,res){
  const url=new URL(req.url,'http://localhost'),route=url.pathname;
- if(route==='/healthz'||route==='/api/status')return json(res,200,{ok:true,mode:liveEnabled()?'live-configured':'fixture-preview',service:'ChangeDesk'});
+ if(route==='/healthz'||route==='/api/status')return json(res,200,{ok:true,mode:liveEnabled()?'live-configured':'fixture-preview',service:'method.'});
+ if(req.method==='GET'&&route==='/api/activity'){
+  const s=session(url.searchParams.get('sessionId')),id=url.searchParams.get('activityId');const a=id&&s.activity?.id===id?s.activity:null;
+  return json(res,200,a?{state:a.state,events:a.events}:{state:'idle',events:[]});
+ }
  if(req.method==='POST'){
  if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host;}catch{}if(host!==req.headers.host&&host!==req.headers['x-forwarded-host'])throw error(403,'Cross-site request blocked.');}
  if(route==='/api/analyze-recording'){allow(req,6,'video');if(videoRuns>=Number(process.env.VIDEO_RUN_BUDGET||15))throw error(429,'This demo has reached its recording analysis allowance. The saved example remains available.');if(/^video\/(mp4|webm|quicktime)/.test(req.headers['content-type']||''))videoRuns++;const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
@@ -63,17 +79,29 @@ async function handler(req,res){
  if(route==='/api/recommend'){if(d.evidenceSource==='upload'&&d.applicableToDemo!==true)throw error(422,'This recording has a procedure, but does not support the invoice pilot.');for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');
  const s={id:randomUUID(),obs:observations(d.observations??exampleObs()),history:[],sequence:0,updated:Date.now(),fixture:d.mode==='fixture-preview',sample:d.evidenceSource!=='upload'};const p=await propose(s,'');sessions.set(s.id,s);return json(res,200,p);}
  const s=session(d.sessionId);if(s.busy||s.history.at(-1).version!==d.version)throw error(409,'The proposal changed. Use the latest version.');s.busy=true;
- try{if(route==='/api/undo'){if(s.history.length<2)throw error(400,'There is no earlier proposal.');s.history.pop();const p=s.history.at(-1);s.interactionId=p.interactionId;s.updated=Date.now();return json(res,200,outward(s));}
+ try{if(route==='/api/undo'){if(s.history.length<2)throw error(400,'There is no earlier proposal.');s.history.pop();const p=s.history.at(-1);s.turns=(s.turns||[]).filter(t=>t.revision<=p.version);s.interactionId=p.interactionId;s.updated=Date.now();return json(res,200,outward(s));}
  if(typeof d.feedback!=='string'||!d.feedback.trim()||d.feedback.length>1800)throw error(400,'Enter feedback of 1–1,800 characters.');
  if(d.operatorInterpretation && typeof d.operatorInterpretation.text==='string'){s.interpretation={text:d.operatorInterpretation.text.slice(0,1000),status:String(d.operatorInterpretation.status||'operator comment').slice(0,90)};}
  if(Array.isArray(d.operatorCorrections))s.corrections=d.operatorCorrections.slice(0,20).flatMap(c=>{const original=s.obs.find(o=>o.id===c?.observationId);return original&&typeof c.correctedAction==='string'?[{observation_id:original.id,original_action:original.action,corrected_action:c.correctedAction.slice(0,600),origin:'operator correction'}]:[];});
- return json(res,200,await propose(s,d.feedback.trim()));}finally{s.busy=false;}
+ const feedback=d.feedback.trim();s.activity=typeof d.activityId==='string'&&/^[\w-]{8,80}$/.test(d.activityId)?{id:d.activityId,state:'running',events:[]}:null;
+ try{
+  const r=await propose(s,feedback);
+  s.turns=[...(s.turns||[]).slice(-5),{revision:r.version,operator_feedback:feedback,response:r.message,kind:r.kind}];
+  if(s.activity){
+   mark(s,'complete',r.mode==='fixture-preview'?'Finished the sample preview':r.kind==='clarification'?'Prepared a clarification':r.kind==='explanation'?'Prepared an explanation':'Updated the recommendation');
+   s.activity.state='done';
+  }
+  return json(res,200,r);
+ }catch(e){if(s.activity)s.activity.state='failed';throw e;}
+ }finally{s.busy=false;}
  }
  if(!['GET','HEAD'].includes(req.method))throw error(405,'Method not supported.');
- const p=path.resolve(root,'.'+decodeURIComponent(route==='/'?'/index.html':route));if(!p.startsWith(root+path.sep)||!existsSync(p)||!statSync(p).isFile())throw error(404,'Not found.');
+ // Preserve links shared during the earlier ChangeDesk rehearsal.
+ const assetRoute=route==='/changedesk-walkthrough.mp4'&&existsSync(path.join(root,'method-walkthrough.mp4'))?'/method-walkthrough.mp4':route;
+ const p=path.resolve(root,'.'+decodeURIComponent(assetRoute==='/'?'/index.html':assetRoute));if(!p.startsWith(root+path.sep)||!existsSync(p)||!statSync(p).isFile())throw error(404,'Not found.');
  const size=statSync(p).size,headers={'Content-Type':mime[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Accept-Ranges':'bytes','Cache-Control':'no-cache'};let a=0,b=size-1,status=200;
  if(req.headers.range){const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);if(!m||Number(m[1])>=size){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}a=Number(m[1]);b=m[2]?Math.min(Number(m[2]),b):b;if(b<a)throw error(416,'Invalid media range.');headers['Content-Range']='bytes '+a+'-'+b+'/'+size;status=206;}
  res.writeHead(status,{...headers,'Content-Length':Math.max(0,b-a+1)});if(req.method==='HEAD'||!size)return res.end();await pipeline(createReadStream(p,{start:a,end:b}),res);
 }
 export const server=http.createServer((req,res)=>handler(req,res).catch(e=>{if(!res.headersSent)json(res,e.http||500,{error:e.http?e.message:'The request could not be completed.'});else if(!res.destroyed)res.end();}));
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('ChangeDesk listening on '+server.address().port));
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('method. listening on '+server.address().port));

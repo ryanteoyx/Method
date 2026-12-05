@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f6f7f9" />
-    <title>ChangeDesk · Unwork</title>
+    <meta name="theme-color" content="#F7F7F2" />
+    <title>method. · Invoice exception review</title>
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/recording.css" />
   </head>
@@ -17,11 +17,15 @@
       <div class="mast-inner">
         <div class="brand">
           <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span
-          >ChangeDesk
+          >method.
         </div>
-        <span class="mast-divider"></span><span class="product">by Unwork</span>
+        <span class="mast-divider"></span
+        ><span class="product">Better ways to work.</span>
         <div class="mast-right">
-          <span class="environment"><i></i> Demo workspace</span
+          <span class="header-location"
+            >Finance workspace <i>/</i> Invoice exception review</span
+          >
+          <span class="environment"><i></i> Synthetic workspace</span
           ><button class="icon-text" id="reset" title="Reset workspace">
             <span data-icon="reset"></span><span>Reset</span>
           </button>
@@ -32,13 +36,11 @@
       <div class="page-heading">
         <div>
           <div class="eyebrow">
-            <span class="blue-rule"></span> Operations studio
+            <span class="blue-rule"></span> Method workspace
             <span class="crumb">/</span> Accounts payable
           </div>
-          <h1>Invoice exception review</h1>
-          <p>
-            Turn a recorded procedure into a proposal you can shape and test.
-          </p>
+          <h1>Show how you work. <span>Shape what happens next.</span></h1>
+          <p>Better operations, shaped by the people who run them.</p>
         </div>
         <div class="handoff-actions">
           <button
@@ -57,24 +59,26 @@
         </div>
       </div>
       <nav class="mobile-jumps" aria-label="Workspace sections">
-        <a href="#evidence-title">01 Recording &amp; SOP</a
-        ><a href="#proposal">02 Proposal &amp; impact</a>
+        <a href="#evidence-title">Observe &amp; understand</a
+        ><a href="#proposal">Recommend &amp; refine</a>
       </nav>
       <div class="workspace-grid">
         <aside class="card evidence-card" aria-labelledby="evidence-title">
           <div class="card-heading">
             <div class="heading-icon" data-icon="film"></div>
             <div>
-              <span class="kicker">01 / Evidence</span>
-              <h2 id="evidence-title">Recorded procedure</h2>
+              <span class="kicker"
+                >01 Observe &nbsp; / &nbsp; 02 Understand</span
+              >
+              <h2 id="evidence-title">What we understood</h2>
             </div>
           </div>
           <div id="recording-panel"></div>
           <div class="evidence-lower">
             <div class="section-heading">
-              <h3>Procedure steps</h3>
+              <h3>Your working method</h3>
               <button id="view-sop" class="text-btn">
-                View draft SOP <span data-icon="arrow"></span>
+                Read SOP <span data-icon="arrow"></span>
               </button>
             </div>
             <div id="step-origin" class="small muted"></div>
@@ -116,7 +120,8 @@
             <div class="proposal-front">
               <div class="proposal-top">
                 <span class="proposal-kicker"
-                  ><span data-icon="spark"></span>02 / Recommendation</span
+                  ><span data-icon="spark"></span>03 Recommend &nbsp; / &nbsp;
+                  What could work better</span
                 ><span id="version" class="version">Draft</span>
               </div>
               <h2 id="proposal-title">
@@ -131,6 +136,45 @@
                 <p id="clip-improvement-text"></p>
                 <small>Gemini suggestion · no impact calculated</small>
               </div>
+              <div class="rule-compare" id="rule-compare">
+                <div>
+                  <span>Current behaviour</span
+                  ><strong>Wait for the full purchase order.</strong>
+                </div>
+                <i data-icon="arrow"></i>
+                <div>
+                  <span>Proposed behaviour</span
+                  ><strong id="proposed-behaviour"
+                    >Send covered partial invoices to review.</strong
+                  >
+                </div>
+              </div>
+              <div class="source-row" id="source-row">
+                <button id="why" class="text-btn">
+                  Why this improvement <span data-icon="arrow"></span></button
+                ><button id="cite-recording" class="source-chip">
+                  <span data-icon="film"></span
+                  ><span id="cite-recording-label">Recording</span></button
+                ><button id="cite-policy" class="source-chip">
+                  <span data-icon="book"></span>Policy §4.2
+                </button>
+              </div>
+            </div>
+          </article>
+          <div id="change-strip" class="change-strip" hidden></div>
+          <article class="card impact-card" id="impact-panel">
+            <div class="impact-header">
+              <div>
+                <div class="section-heading">
+                  <h2>Potential impact</h2>
+                  <span class="tag neutral">Preview only</span>
+                </div>
+                <p class="card-description">
+                  Current invoice queue · synthetic data
+                </p>
+              </div>
+            </div>
+            <div class="impact-summary">
               <div class="scope-line" id="scope-line">
                 <span data-icon="scope"></span><span>Pilot scope</span
                 ><strong id="scope">Checking scope…</strong>
@@ -142,7 +186,7 @@
                 </div>
                 <div>
                   <strong id="value">—</strong
-                  ><span>Invoice value in scope</span>
+                  ><span>Invoice value entering review</span>
                 </div>
                 <div>
                   <strong id="minutes">—</strong
@@ -160,35 +204,35 @@
                 </div>
               </div>
             </div>
-          </article>
-          <div id="change-strip" class="change-strip" hidden></div>
-          <article class="card impact-card" id="impact-panel">
-            <div class="impact-header">
-              <div>
-                <div class="section-heading">
-                  <h2>Impact preview</h2>
-                  <span class="tag neutral">Pending queue</span>
-                </div>
-                <p class="card-description">
-                  How the proposed rule would handle each invoice.
-                </p>
-              </div>
-              <button id="why" class="text-btn">
-                Why this first? <span data-icon="info"></span>
-              </button>
-            </div>
             <div id="cases" aria-label="Invoice outcomes"></div>
             <div class="impact-foot">
               <button class="text-btn" id="more-cases">
-                Other controls <span data-icon="chevron"></span></button
+                Check safeguards <span data-icon="chevron"></span></button
               ><span><span class="tiny-dot"></span> No records changed</span>
             </div>
+          </article>
+          <article
+            class="implementation"
+            id="implementation"
+            aria-label="Implementation plan"
+          >
+            <div class="impl-icon" data-icon="file"></div>
+            <div class="implementation-copy">
+              <strong>Implementation plan</strong
+              ><span id="implementation-title">Prepare the pilot handoff.</span>
+              <p id="implementation-step">
+                Review the recommendation before implementation.
+              </p>
+            </div>
+            <button id="open-plan" class="text-btn">
+              Review handoff <span data-icon="arrow"></span>
+            </button>
           </article>
           <section class="composer card" aria-labelledby="feedback-title">
             <div class="compose-top">
               <div class="section-heading">
                 <span class="flair" data-icon="tune"></span>
-                <h2 id="feedback-title">What should change?</h2>
+                <h2 id="feedback-title">Shape the recommendation</h2>
               </div>
               <button
                 class="engine"
@@ -213,7 +257,7 @@
                   id="feedback"
                   rows="1"
                   maxlength="1600"
-                  placeholder="Narrow the scope, correct a step, or add context…"
+                  placeholder="Tell Method what to change…"
                 ></textarea
                 ><button
                   id="send"
@@ -242,7 +286,7 @@
         </section>
       </div>
       <footer class="page-foot">
-        <span>Unwork <span class="crumb">/</span> ChangeDesk</span
+        <span>method. <span class="crumb">/</span> Better ways to work.</span
         ><span>Synthetic workspace · No payments or workflow changes</span>
       </footer>
     </main>

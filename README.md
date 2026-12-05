@@ -1,8 +1,10 @@
-# Unwork / ChangeDesk
+# method.
+
+**Better ways to work.** Show how you work. Shape what happens next.
 
 An accounts-payable operator demonstrates an invoice exception, reviews a draft procedure, and steers a proposed improvement. The example is historical INV-100. The preview runs against a separate synthetic queue.
 
-**[Open the live Cloud Run app](https://changedesk-236241165518.asia-southeast1.run.app/)** · **[Watch the demo with captions](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)**
+**[Open the live Cloud Run app](https://changedesk-236241165518.asia-southeast1.run.app/)** · **[Watch the demo with captions](https://changedesk-236241165518.asia-southeast1.run.app/watch.html)** · [Download the demo from GitHub](https://github.com/ryanteoyx/unwork/raw/refs/heads/main/public/method-walkthrough.mp4)
 
 ## Try the review
 
@@ -53,3 +55,5 @@ The Dockerfile runs the same HTTP service on Cloud Run. Use a dedicated runtime 
 All case inputs and demonstration materials are synthetic. Source is licensed under MIT.
 
 [Managed Agent implementation and live integration checks](docs/managed-agent.md)
+
+[Design rationale and Mobbin references](docs/design-references.md)

@@ -1,1 +1,14 @@
-{"name":"changedesk","version":"1.0.0","private":true,"description":"Recording to reviewed operational improvement plan","type":"module","engines":{"node":">=22"},"scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs"}}
+{
+  "name": "method-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Better operations, shaped by the people who run them.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
