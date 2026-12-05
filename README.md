@@ -1,5 +1,7 @@
 # method. — From business expertise to business action
 
+**[Watch the 2:50 demo video](https://ryanteoyx.github.io/Method/)** · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
+
 **AI has made building software easier. But translating business knowledge into automation remains a challenge.**
 
 Business operators understand the rules, exceptions and nuances behind their everyday work. Yet they still depend on technical teams to translate that knowledge into software and automated workflows. Every process improvement can require another cycle of documentation, requirements gathering, clarification and implementation.
@@ -21,8 +23,6 @@ The result is a structured, evidence-backed improvement plan ready for implement
 Our vision is to reduce the distance between business intent and business execution, giving the people who understand the business greater ownership over the automation that runs it.
 
 **method. — Better ways to work.**
-
-[Watch the 2:50 founder demo](https://ryanteoyx.github.io/Method/) · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
 
 ## Try the invoice review
 

@@ -14,17 +14,22 @@ AI is making software easier to build. Method makes business knowledge easier to
 
 ## Project description
 
-AI has made software easier to build, but business operators still depend on technical teams to translate their expertise into automation.
+AI is making software easier to build. Method makes business knowledge easier to turn into automation.
 
-Method addresses the next layer of abstraction: turning everyday business knowledge into actionable automation plans.
+[Watch the 2:50 demo](https://ryanteoyx.github.io/Method/)
 
-Powered by Gemini's multimodal understanding and Managed Agents, Method observes how operators work, investigates business context and proactively discovers automation opportunities. Operators can then refine these recommendations using natural language, directly changing the proposed scope, business logic, calculated impact and implementation plan.
+A finance operator shows how they handle one invoice exception in Excel. Gemini links each observed step to the screen recording. A Managed Agent then reads the supplier policy and calls a tool to test whether the same rule would help with other invoices. The operator can change the proposed pilot in plain language and hand the resulting rule, safeguards and first test to their technical team.
 
-Our prototype demonstrates this through invoice exception handling, transforming a single screen recording into an evidence-backed automation proposal that adapts to human feedback.
+**What to watch in the 2:50 demo**
 
-Rather than requiring operators to become technical experts, Method makes their existing business expertise the starting point for automation.
+- **1:02–1:32** · The operator demonstrates one task. The agent finds two other invoices eligible for human review, worth S$2,000. Meridian stays on hold because no receipt was accepted.
+- **1:32–2:08** · The operator adds a fact missing from the queue: Harbour is renegotiating its agreement. The agent narrows the pilot to Straits and reruns the eligibility check. One invoice worth S$1,000 qualifies. Harbour is deferred and the existing controls stay in place.
+
+Try it yourself: In the live app, choose “Review Excel walkthrough”, “Show recorded steps”, then “Finish method review”. Enter “Start with Straits Components only” to reproduce the change. The opening rule is replayed from a saved agent run. Feedback calls the live Managed Agent, and the preview tool calculates the result from the queue. All data is synthetic. The amounts are invoice value entering review. No invoices are approved or paid.
 
 Show your work. Discover improvements. Shape the outcome.
+
+[Public GitHub repository](https://github.com/ryanteoyx/Method)
 
 ## How to use the form
 
