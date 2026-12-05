@@ -1,6 +1,6 @@
 # method. — From business expertise to business action
 
-**[Watch the 2:50 demo video](https://ryanteoyx.github.io/Method/)** · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
+**[Watch the 2:50 demo video](https://ryanteoyx.github.io/Method/)** · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/)
 
 **AI has made building software easier. But translating business knowledge into automation remains a challenge.**
 
@@ -80,4 +80,4 @@ All case inputs and demonstration materials are synthetic. Source is licensed un
 
 [Architecture, evaluation scenarios and operating limits](docs/architecture-and-evaluations.md)
 
-[Submission links and project description](docs/demo/Submission.md)
+[Demo files and source materials](docs/demo/)
