@@ -1,6 +1,26 @@
-# Method
+# method. — From business expertise to business action
 
-Method helps finance operators turn the judgment they use at work into an automation proposal their technical team can test. An operator shows how they handle one exception. Method finds other cases where the same rule could apply, then lets the operator change the rule and see who would be affected.
+**AI has made building software easier. But translating business knowledge into automation remains a challenge.**
+
+Business operators understand the rules, exceptions and nuances behind their everyday work. Yet they still depend on technical teams to translate that knowledge into software and automated workflows. Every process improvement can require another cycle of documentation, requirements gathering, clarification and implementation.
+
+Existing tools make it easier to document processes, build workflows and execute automation. Generative AI has further abstracted away the complexity of writing code. But someone still needs to understand the business, identify what should be automated and define how it should work.
+
+**Method tackles the next layer of abstraction.**
+
+Instead of asking business operators to write technical requirements, Method lets them simply demonstrate how they work.
+
+Using Gemini's multimodal understanding and Managed Agents, Method transforms screen recordings into structured process knowledge, investigates relevant business policies and operational data, and proactively discovers opportunities for automation.
+
+What makes Method different is its human-guided improvement loop. Operators don't just receive AI-generated recommendations. They contribute business context in natural language, and the agent revises the proposed business logic, recalculates its impact and updates the implementation plan.
+
+Our prototype demonstrates this through an accounts payable scenario. From a single recording of an invoice exception, Method discovers a reusable automation opportunity across multiple invoices. When the operator introduces a new business constraint, the Managed Agent narrows the proposed pilot, recalculates eligible transactions and preserves existing approval controls.
+
+The result is a structured, evidence-backed improvement plan ready for implementation handoff — without the operator writing code or technical specifications.
+
+Our vision is to reduce the distance between business intent and business execution, giving the people who understand the business greater ownership over the automation that runs it.
+
+**method. — Better ways to work.**
 
 [Watch the 2:50 founder demo](https://ryanteoyx.github.io/Method/) · [Try the live workspace](https://changedesk-236241165518.asia-southeast1.run.app/) · [Open the judge guide](docs/demo/README.md)
 
