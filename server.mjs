@@ -17,7 +17,7 @@ function observations(data){
 }
 const liveEnabled=()=>process.env.CHANGEDESK_MODE!=='fixture'&&Boolean(process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.ico':'image/x-icon','.md':'text/markdown'};
-const activeLimit=Number(process.env.LIVE_RUN_BUDGET||200);let liveRuns=0;
+const activeLimit=Number(process.env.LIVE_RUN_BUDGET||200);let liveRuns=0, videoRuns=0;
 function hash(data){return createHash('sha256').update(JSON.stringify(data)).digest('hex');}
 function savedInitial(s){
  if(!s.sample||s.fixture)return null;
@@ -57,7 +57,7 @@ async function handler(req,res){
  if(route==='/healthz'||route==='/api/status')return json(res,200,{ok:true,mode:liveEnabled()?'live-configured':'fixture-preview',service:'ChangeDesk'});
  if(req.method==='POST'){
  if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host;}catch{}if(host!==req.headers.host&&host!==req.headers['x-forwarded-host'])throw error(403,'Cross-site request blocked.');}
- if(route==='/api/analyze-recording'){allow(req,10,'video');const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
+ if(route==='/api/analyze-recording'){allow(req,6,'video');if(videoRuns>=Number(process.env.VIDEO_RUN_BUDGET||15))throw error(429,'This demo has reached its recording analysis allowance. The saved example remains available.');if(/^video\/(mp4|webm|quicktime)/.test(req.headers['content-type']||''))videoRuns++;const {handleVideo}=await import('./video.mjs');return handleVideo(req,res);}
  if(!['/api/recommend','/api/revise','/api/undo'].includes(route))throw error(404,'Not found.');
  allow(req,100,'proposals');const d=await body(req);if(!d||typeof d!=='object')throw error(400,'Expected an object.');
  if(route==='/api/recommend'){if(d.evidenceSource==='upload'&&d.applicableToDemo!==true)throw error(422,'This recording has a procedure, but does not support the invoice pilot.');for(const [k,v] of sessions)if(Date.now()-v.updated>ttl)sessions.delete(k);if(sessions.size>=1000)throw error(429,'Too many open sessions.');

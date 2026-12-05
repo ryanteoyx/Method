@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en-SG">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f7f9" />
+    <title>ChangeDesk · Unwork</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/recording.css" />
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <header class="mast">
+      <div class="mast-inner">
+        <div class="brand">
+          <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span
+          >ChangeDesk
+        </div>
+        <span class="mast-divider"></span><span class="product">by Unwork</span>
+        <div class="mast-right">
+          <span class="environment"><i></i> Demo workspace</span
+          ><button class="icon-text" id="reset" title="Reset workspace">
+            <span data-icon="reset"></span><span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="workspace" class="wrap">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">
+            <span class="blue-rule"></span> Operations studio
+            <span class="crumb">/</span> Accounts payable
+          </div>
+          <h1>Invoice exception review</h1>
+          <p>
+            Turn a recorded procedure into a proposal you can shape and test.
+          </p>
+        </div>
+        <div class="handoff-actions">
+          <button
+            id="preview-handoff"
+            class="text-btn"
+            aria-label="Preview handoff"
+            title="Preview handoff"
+            disabled
+          >
+            <span data-icon="file"></span><span>Preview handoff</span></button
+          ><button class="primary" id="save" disabled>
+            <span data-icon="download"></span
+            ><span id="export-title">Save improvement plan</span
+            ><span id="export-version" hidden></span>
+          </button>
+        </div>
+      </div>
+      <nav class="mobile-jumps" aria-label="Workspace sections">
+        <a href="#evidence-title">01 Recording &amp; SOP</a
+        ><a href="#proposal">02 Proposal &amp; impact</a>
+      </nav>
+      <div class="workspace-grid">
+        <aside class="card evidence-card" aria-labelledby="evidence-title">
+          <div class="card-heading">
+            <div class="heading-icon" data-icon="film"></div>
+            <div>
+              <span class="kicker">01 / Evidence</span>
+              <h2 id="evidence-title">Recorded procedure</h2>
+            </div>
+          </div>
+          <div id="recording-panel"></div>
+          <div class="evidence-lower">
+            <div class="section-heading">
+              <h3>Procedure steps</h3>
+              <button id="view-sop" class="text-btn">
+                View draft SOP <span data-icon="arrow"></span>
+              </button>
+            </div>
+            <div id="step-origin" class="small muted"></div>
+            <ol id="steps" class="timeline"></ol>
+            <div class="interpretation">
+              <div class="small-label">
+                <span data-icon="spark"></span
+                ><span id="interpretation-origin"
+                  >Inferred · please confirm</span
+                >
+              </div>
+              <p id="interpretation-text">
+                Preferred suppliers can bill accepted partial deliveries
+                separately.
+              </p>
+              <div class="interpretation-actions">
+                <button class="small-btn" id="confirm">
+                  <span data-icon="check"></span>That’s right</button
+                ><button id="edit" class="text-btn">Edit</button>
+              </div>
+            </div>
+            <button class="source-link" id="source">
+              <span data-icon="book"></span
+              ><span>Supporting policy <strong>§4.2</strong></span
+              ><span data-icon="chevron"></span>
+            </button>
+          </div>
+        </aside>
+        <section class="review-column" aria-label="Proposal and feedback">
+          <article
+            class="proposal"
+            id="proposal"
+            aria-labelledby="proposal-title"
+          >
+            <div class="proposal-lines" aria-hidden="true"></div>
+            <div class="proposal-front">
+              <div class="proposal-top">
+                <span class="proposal-kicker"
+                  ><span data-icon="spark"></span>02 / Recommendation</span
+                ><span id="version" class="version">Draft</span>
+              </div>
+              <h2 id="proposal-title">
+                Update the partial-delivery<br class="wide-only" />
+                review rule.
+              </h2>
+              <p id="proposal-summary">
+                Checking the pending queue against the approved supplier policy…
+              </p>
+              <div class="clip-improvement" id="clip-improvement" hidden>
+                <h3>Suggested improvement</h3>
+                <p id="clip-improvement-text"></p>
+                <small>Gemini suggestion · no impact calculated</small>
+              </div>
+              <div class="scope-line" id="scope-line">
+                <span data-icon="scope"></span><span>Pilot scope</span
+                ><strong id="scope">Checking scope…</strong>
+              </div>
+              <div class="stats" id="stats">
+                <div>
+                  <strong id="case-count">—</strong
+                  ><span>Affected invoices</span>
+                </div>
+                <div>
+                  <strong id="value">—</strong
+                  ><span>Invoice value in scope</span>
+                </div>
+                <div>
+                  <strong id="minutes">—</strong
+                  ><span
+                    >Est. handling avoided
+                    <button
+                      class="info-btn"
+                      id="time-info"
+                      aria-label="How handling time is estimated"
+                      title="How handling time is estimated"
+                    >
+                      i
+                    </button></span
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+          <div id="change-strip" class="change-strip" hidden></div>
+          <article class="card impact-card" id="impact-panel">
+            <div class="impact-header">
+              <div>
+                <div class="section-heading">
+                  <h2>Impact preview</h2>
+                  <span class="tag neutral">Pending queue</span>
+                </div>
+                <p class="card-description">
+                  How the proposed rule would handle each invoice.
+                </p>
+              </div>
+              <button id="why" class="text-btn">
+                Why this first? <span data-icon="info"></span>
+              </button>
+            </div>
+            <div id="cases" aria-label="Invoice outcomes"></div>
+            <div class="impact-foot">
+              <button class="text-btn" id="more-cases">
+                Other controls <span data-icon="chevron"></span></button
+              ><span><span class="tiny-dot"></span> No records changed</span>
+            </div>
+          </article>
+          <section class="composer card" aria-labelledby="feedback-title">
+            <div class="compose-top">
+              <div class="section-heading">
+                <span class="flair" data-icon="tune"></span>
+                <h2 id="feedback-title">What should change?</h2>
+              </div>
+              <button
+                class="engine"
+                id="engine-status"
+                title="View how this proposal was generated"
+              >
+                Checking mode
+              </button>
+            </div>
+            <div
+              id="feedback-notice"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+            <form id="feedback-form">
+              <label class="sr" for="feedback"
+                >Feedback on the current proposal</label
+              >
+              <div class="compose-box">
+                <textarea
+                  id="feedback"
+                  rows="1"
+                  maxlength="1600"
+                  placeholder="Narrow the scope, correct a step, or add context…"
+                ></textarea
+                ><button
+                  id="send"
+                  class="send"
+                  type="submit"
+                  aria-label="Send feedback"
+                >
+                  <span data-icon="up"></span>
+                </button>
+              </div>
+            </form>
+            <div class="suggestions">
+              <span>Try</span
+              ><button class="chip" type="button" id="scope-chip">
+                Start with Straits Components only
+                <span data-icon="enter"></span></button
+              ><button
+                id="clarify-chip"
+                class="chip secondary-chip"
+                type="button"
+              >
+                Keep this small
+              </button>
+            </div>
+          </section>
+        </section>
+      </div>
+      <footer class="page-foot">
+        <span>Unwork <span class="crumb">/</span> ChangeDesk</span
+        ><span>Synthetic workspace · No payments or workflow changes</span>
+      </footer>
+    </main>
+    <dialog id="detail" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow" id="dialog-kicker">Workspace details</div>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button class="close" id="close-dialog" aria-label="Close dialog">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+      <div id="dialog-actions"></div>
+    </dialog>
+    <div id="toast" role="status" class="toast" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

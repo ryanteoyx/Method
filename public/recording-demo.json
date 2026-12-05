@@ -1,0 +1,41 @@
+{
+  "observations": [
+    {
+      "id": "obs-01",
+      "timestamp_seconds": 0,
+      "action": "View INV-100 supplier invoice for 40 units on full-order hold",
+      "origin": "recording"
+    },
+    {
+      "id": "obs-02",
+      "timestamp_seconds": 4,
+      "action": "Open PO-100-1 receipt showing 100 ordered and 40 accepted units",
+      "origin": "recording"
+    },
+    {
+      "id": "obs-03",
+      "timestamp_seconds": 7,
+      "action": "Check SUP-STRAITS supplier record showing separate partial invoices arrangement",
+      "origin": "recording"
+    },
+    {
+      "id": "obs-04",
+      "timestamp_seconds": 14,
+      "action": "Send INV-100 manual exception to review queue",
+      "origin": "recording"
+    }
+  ],
+  "applicableToDemo": true,
+  "interpretation": "The operator verified that INV-100's 40 billed units matched the 40 accepted units on PO-100-1 and confirmed the supplier's separate partial invoices arrangement before sending the full-order hold to manual review.",
+  "operationalInsight": "INV-100 was placed on full-order hold waiting for 100 units despite PO-100-1 having 40 accepted units and SUP-STRAITS being configured for separate partial invoices.",
+  "recommendedImprovement": "Automatically release or route partial invoices for review when accepted delivery matches billed quantity and the supplier record specifies separate partial invoices.",
+  "source": "saved-gemini-video",
+  "label": "Saved Gemini video analysis",
+  "model": "gemini-4-hydrogen",
+  "analyzedAt": "2026-12-05T05:18:22.203Z",
+  "duration_seconds": 17,
+  "media_sha256": "fbc1f0aed28dae2a56daba580687d0e1353e3e86a70ef8a40930a01a7d5cc550",
+  "recording_id": "INV-100",
+  "video": "/recording-demo.mp4",
+  "capture": "Screen recording of a synthetic invoice review"
+}

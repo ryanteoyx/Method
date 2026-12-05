@@ -47,3 +47,5 @@ Open http://localhost:8080. Without a server-side Gemini credential the app offe
 The Dockerfile runs the same HTTP service on Cloud Run. Use a dedicated runtime service account with access only to the Gemini key secret. Set minimum instances to zero, maximum instances to one, and use Secret Manager to supply the key. Review the relevant charges and quota in the event project. No persistent database is required.
 
 All case inputs and demonstration materials are synthetic. Source is licensed under MIT.
+
+[Managed Agent implementation and live integration checks](docs/managed-agent.md)

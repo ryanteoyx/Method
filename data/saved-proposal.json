@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "mode": "saved-managed-agent",
+  "source": "Saved real Gemini Managed Agent run",
+  "observationHash": "b3c7f8183da57939d19a520db7a57bba9fd51687380a27d4bd4b227f5b50e116",
+  "mediaHash": "fbc1f0aed28dae2a56daba580687d0e1353e3e86a70ef8a40930a01a7d5cc550",
+  "sourceAnalysisModel": "gemini-4-hydrogen",
+  "generatedAt": "2026-12-05T05:19:00.572Z",
+  "agent": "antigravity-preview-09-2026",
+  "model": "gemini-4-hydrogen",
+  "kind": "proposal",
+  "message": "Allow partial-delivery review for Preferred suppliers when billed quantities match accepted receipts, moving qualifying invoices from full-order hold into review.",
+  "scope": {
+    "kind": "supplier_group",
+    "values": [
+      "Preferred"
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_work_context",
+      "ok": true
+    },
+    {
+      "name": "preview_improvement",
+      "ok": true
+    }
+  ],
+  "receipt": {
+    "affectedCount": 2,
+    "totalMinor": 200000,
+    "currency": "SGD",
+    "affectedCaseIds": [
+      "INV-101",
+      "INV-102"
+    ]
+  }
+}

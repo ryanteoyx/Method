@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Invoice workbench · Historical case INV-100</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20352a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#eef1eb}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #208559;outline-offset:3px}
+header{height:56px;background:#183a2c;color:#fff;display:flex;align-items:center;padding:0 5%;gap:12px}.mark{background:#d2f193;color:#19392a;font-weight:800;width:30px;height:30px;display:grid;place-items:center;border-radius:8px}header b{font-size:17px}header small{margin-left:auto;color:#dce9df}
+main{max-width:1050px;margin:auto;padding:26px 5% 34px}.crumb{font-size:12px;font-weight:650;letter-spacing:.025em;color:#667469;margin-bottom:14px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:0}p{margin:0}.subtitle{color:#587062;margin:6px 0 20px}.badge{font-size:13px;white-space:nowrap;background:#ffecbc;border:1px solid #eccd78;color:#78541a;border-radius:100px;padding:5px 13px;font-weight:700}.badge.ready{color:#185f36;background:#dcf3d8;border-color:#aacbab}
+nav{display:flex;border-bottom:1px solid #cad4c9;overflow:auto;gap:14px;margin-bottom:18px}nav button{padding:9px 0 10px;border:0;border-bottom:3px solid transparent;color:#607367;background:transparent;font-weight:600;font-size:14px;white-space:nowrap}nav button[aria-selected=true]{color:#193e28;border-color:#4d8f55}section{background:#fff;border:1px solid #d3dbd0;border-radius:15px;overflow:hidden}section h2{margin:0;font-size:21px;letter-spacing:-.025em}section .lead{padding:21px 24px 15px;border-bottom:1px solid #e6ebe3}section .lead p{font-size:13px;color:#637367;margin-top:4px}.data{padding:7px 24px 17px}.row{padding:11px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eef1ec;gap:15px}.row:last-child{border:0}.row span{font-size:14px;color:#5f7164}.row b{font-size:16px}.band{background:#e9f2e1;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}footer{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px}footer small{color:#617366}.action{padding:9px 17px;color:white;background:#2a6541;border:1px solid #255d3c;border-radius:8px;font-size:14px;font-weight:650}.action:disabled{opacity:.55;cursor:default}.row em{font-style:normal;color:#245f36;background:#e6efe2;border-radius:5px;padding:2px 7px}.screen{display:none}.screen.current{display:block}.stripe{background:#f4f7ef}@media(max-width:530px){header{padding:0 16px}main{padding:18px 16px}.heading{align-items:flex-start}.badge{font-size:11px}.row{padding:8px 0}nav{gap:10px}.band{align-items:flex-start}.band b{max-width:50%;text-align:right}footer{align-items:flex-end}}
+@media (min-width:650px) and (max-height:580px){header{height:40px}.mark{height:24px;width:24px;font-size:13px}main{padding-top:12px;padding-bottom:8px}.crumb{margin-bottom:4px}h1{font-size:32px}.subtitle{margin:2px 0 9px}nav{margin-bottom:8px}nav button{padding:6px 0}section .lead{padding:8px 18px 7px}section .lead p{margin-top:2px}.data{padding:3px 18px 5px}.row{padding:6px 0}.band{padding:8px 18px}footer{margin-top:8px}.action{padding:6px 13px}}
+button:hover{filter:brightness(.93)}.screen.current{animation:reveal .25s ease-out}@keyframes reveal{from{opacity:.68;transform:translateY(3px)}to{opacity:1;transform:none}}.action:focus-visible{outline-offset:2px}.click-mark{position:fixed;width:20px;height:20px;pointer-events:none;z-index:9;border:2px solid #e1ba5a;border-radius:50%;transform:translate(-50%,-50%);animation:ring .65s ease-out forwards}@keyframes ring{from{opacity:1;width:10px;height:10px}to{opacity:0;width:36px;height:36px}}</style>
+</head>
+<body>
+<header><span class="mark">S</span><b>Straits Supply</b><small>Finance workspace · Synthetic data</small></header>
+<main>
+<div class="crumb">Accounts payable &nbsp; / &nbsp; Invoice exceptions &nbsp; / &nbsp; INV-100</div>
+<div class="heading"><h1>Invoice INV-100</h1><span class="badge" id="state">Full-order hold</span></div>
+<p class="subtitle">Straits Components · Historical example</p>
+<nav aria-label="Case evidence" role="tablist">
+<button data-key="invoice" aria-selected="true" role="tab">Invoice</button>
+<button data-key="receipt" aria-selected="false" role="tab">Receipt &amp; PO</button>
+<button data-key="supplier" aria-selected="false" role="tab">Supplier record</button>
+<button data-key="exception" aria-selected="false" role="tab">Review exception</button></nav>
+<section class="screen current" id="invoice">
+<div class="lead"><h2>Supplier invoice</h2><p>INV-100 · PO-100-1</p></div>
+<div class="data"><div class="row"><span>Supplier</span><b>Straits Components</b></div><div class="row"><span>Quantity billed</span><b>40 units</b></div><div class="row"><span>Unit price</span><b>S$25.00</b></div></div>
+<div class="band"><span>Invoice amount</span><b>S$1,000.00</b></div></section>
+<section class="screen" id="receipt">
+<div class="lead"><h2>Receipt &amp; purchase order</h2><p>PO-100-1 · Accepted quantity register</p></div>
+<div class="data"><div class="row"><span>Purchase order</span><b>100 units × S$25.00</b></div><div class="row"><span>Accepted delivery</span><b>40 units</b></div><div class="row"><span>Allocated to other invoices</span><b>0 units</b></div></div>
+<div class="band"><span>Available for this invoice</span><b>40 accepted / 40 billed</b></div></section>
+<section class="screen" id="supplier">
+<div class="lead"><h2>Straits Components</h2><p>Supplier master record · SUP-STRAITS</p></div>
+<div class="data"><div class="row"><span>Supplier group</span><b><em>Preferred</em></b></div><div class="row"><span>Billing arrangement</span><b>Separate partial invoices</b></div><div class="row"><span>Purchase order line</span><b>PO-100-1</b></div></div>
+<div class="band"><span>Historical case</span><b>INV-100</b></div></section>
+<section class="screen" id="exception">
+<div class="lead"><h2>Manual review exception</h2><p>Historical case INV-100 · Review queue</p></div>
+<div class="data"><div class="row"><span>Current automated condition</span><b>Wait for 100 units</b></div><div class="row"><span>Evidence for this invoice</span><b>40 accepted / 40 billed</b></div><div class="row"><span>Supporting rule</span><b>Supplier billing SOP §4.2</b></div></div>
+<div class="band"><span id="exception-text">Manual exception available</span><b id="exception-state">Awaiting operator</b></div></section>
+<footer><small id="foot">Historical demonstration workspace</small><button class="action" id="next" type="button">Open receipt &amp; PO →</button></footer>
+</main><script>
+document.addEventListener('pointerdown',event=>{const mark=document.createElement('i');mark.className='click-mark';mark.style.left=event.clientX+'px';mark.style.top=event.clientY+'px';document.body.append(mark);setTimeout(()=>mark.remove(),660)});
+
+const tabs=[...document.querySelectorAll('[data-key]')];
+const steps=['Open receipt & PO →','Check supplier record →','Review exception →','Send to review'];
+const next=document.getElementById('next');let index=0,done=false;
+function select(n){index=n;tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',i===n);document.getElementById(tab.dataset.key).classList.toggle('current',i===n)});next.textContent=done&&n===3?'Sent to review':steps[n];next.disabled=done&&n===3}
+tabs.forEach((tab,i)=>tab.addEventListener('click',()=>select(i)));next.addEventListener('click',()=>{if(index<3){select(index+1);return}done=true;document.getElementById('exception-text').textContent='Manual exception recorded';document.getElementById('exception-state').textContent='In review queue';document.getElementById('state').textContent='Sent to review';document.getElementById('state').classList.add('ready');document.getElementById('foot').textContent='Historical demonstration workspace';select(3)});
+</script></body></html>
