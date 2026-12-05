@@ -27,3 +27,7 @@ All data is fictional. The app accepts video recordings as analysis input. The E
 - [Timed narration script](Voiceover-script.md) and [printable cue cards](Voiceover-cues.pdf)
 
 The published cut is silent with captions for review and voiceover recording. Its edit compresses labeled processing waits. The Excel recording was analyzed on Cloud Run. The edit brings together actual product sessions using the same synthetic invoice queue.
+
+## If the live provider is slow
+
+The Excel recording and its saved, verified opening proposal are available without a new model call. Feedback normally calls the live Managed Agent. If it times out, Method keeps the previous version. The captioned demo includes an earlier successful feedback run on the same synthetic queue. The optional fixture preview is labeled and does not call Gemini.
